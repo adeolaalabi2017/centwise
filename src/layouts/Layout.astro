@@ -6,6 +6,38 @@ import '@fontsource/nunito/800.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
 import { SITE_NAME, SITE_TAGLINE } from '../config/site';
+import { GlobalSearch, type QuickSearchItem } from '../components/GlobalSearch';
+import { CALCULATORS } from '../calculators/registry';
+import { GUIDES } from '../data/guides';
+import { GLOSSARY_TERMS } from '../data/glossary';
+import { STUDIO_LESSONS } from '../data/studio';
+
+const quickSearchItems: QuickSearchItem[] = [
+  ...CALCULATORS.map((c) => ({
+    title: c.title,
+    subtitle: c.description,
+    href: `/${c.slug}`,
+    kind: 'Calculator' as const,
+  })),
+  ...GUIDES.map((g) => ({
+    title: g.title,
+    subtitle: g.category,
+    href: `/guides/${g.slug}`,
+    kind: 'Guide' as const,
+  })),
+  ...GLOSSARY_TERMS.map((t) => ({
+    title: t.term,
+    subtitle: t.shortDef,
+    href: '/glossary',
+    kind: 'Glossary' as const,
+  })),
+  ...STUDIO_LESSONS.map((l) => ({
+    title: l.title,
+    subtitle: l.topic,
+    href: '/learn',
+    kind: 'Lesson' as const,
+  })),
+];
 
 interface Props {
   title: string;
@@ -87,6 +119,7 @@ const isActive = (href: string) =>
           <a class={`header-nav-link ${isActive('/guides') ? 'is-active' : ''}`} href="/guides" aria-current={isActive('/guides') ? 'page' : undefined}>Guides</a>
           <a class={`header-nav-link ${isActive('/glossary') ? 'is-active' : ''}`} href="/glossary" aria-current={isActive('/glossary') ? 'page' : undefined}>Glossary</a>
           <a class={`header-nav-link nav-hide-sm ${isActive('/embed') ? 'is-active' : ''}`} href="/embed" aria-current={isActive('/embed') ? 'page' : undefined}>Embed</a>
+          <GlobalSearch client:idle items={quickSearchItems} />
           <button type="button" class="theme-btn" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme" style="display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />

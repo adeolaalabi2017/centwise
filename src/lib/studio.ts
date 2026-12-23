@@ -266,3 +266,49 @@ export function saveStudioState(state: StudioState): void {
     // Ignore quota/privacy-mode errors
   }
 }
+
+export interface StudioLevel {
+  level: number;
+  title: string;
+  minXp: number;
+  nextXp: number | null;
+}
+
+const STUDIO_LEVELS: StudioLevel[] = [
+  { level: 1, title: 'Starter', minXp: 0, nextXp: 50 },
+  { level: 2, title: 'Saver', minXp: 50, nextXp: 150 },
+  { level: 3, title: 'Planner', minXp: 150, nextXp: 300 },
+  { level: 4, title: 'Investor', minXp: 300, nextXp: 550 },
+  { level: 5, title: 'Strategist', minXp: 550, nextXp: 900 },
+  { level: 6, title: 'Advisor', minXp: 900, nextXp: null },
+];
+
+export function getStudioLevel(xp: number): StudioLevel {
+  let current = STUDIO_LEVELS[0];
+  for (const lvl of STUDIO_LEVELS) {
+    if (xp >= lvl.minXp) current = lvl;
+  }
+  return current;
+}
+
+export function exportStudioStateJson(state: StudioState): string {
+  return JSON.stringify(state, null, 2);
+}
+
+export function parseStudioStateJson(raw: string): StudioState | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<StudioState>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? parsed.xp : 0,
+      streak: typeof parsed.streak === 'number' && Number.isFinite(parsed.streak) ? parsed.streak : 0,
+      lastActiveDate: typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : null,
+      completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+      sectionChecks: parsed.sectionChecks && typeof parsed.sectionChecks === 'object' ? parsed.sectionChecks : {},
+      flashcards: parsed.flashcards && typeof parsed.flashcards === 'object' ? parsed.flashcards : {},
+      answeredQA: parsed.answeredQA && typeof parsed.answeredQA === 'object' ? parsed.answeredQA : {},
+    };
+  } catch {
+    return null;
+  }
+}

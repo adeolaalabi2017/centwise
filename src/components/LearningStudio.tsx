@@ -7,9 +7,12 @@ import {
 } from '../data/studio';
 import {
   createInitialStudioState,
+  exportStudioStateJson,
   getCardBox,
+  getStudioLevel,
   isCardDue,
   loadStudioState,
+  parseStudioStateJson,
   recordFlashcardReview,
   recordQAAnswer,
   recordSectionCheck,
@@ -106,6 +109,38 @@ export function LearningStudio() {
     showToast(res.message);
   };
 
+  const handleExport = () => {
+    const blob = new Blob([exportStudioStateJson(state)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'centwise-learn-progress.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Progress exported');
+  };
+
+  const handleImport = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const parsed = parseStudioStateJson(text);
+      if (!parsed) {
+        showToast('Invalid progress JSON file');
+        return;
+      }
+      setState(parsed);
+      showToast('Progress imported!');
+    };
+    input.click();
+  };
+
   const handleReset = () => {
     if (typeof window !== 'undefined' && !window.confirm('Reset all XP, streak, lesson progress, and flashcard boxes?')) {
       return;
@@ -118,6 +153,8 @@ export function LearningStudio() {
     setFlipped(false);
     showToast('Studio progress reset');
   };
+
+  const level = getStudioLevel(state.xp);
 
   return (
     <div class="studio-wrap">
@@ -133,15 +170,13 @@ export function LearningStudio() {
           <strong class="studio-stat-value" data-testid="studio-xp">{state.xp} XP</strong>
         </div>
         <div class="studio-stat">
+          <span class="studio-stat-label">Rank · Lv. {level.level}</span>
+          <strong class="studio-stat-value" data-testid="studio-rank">{level.title}</strong>
+        </div>
+        <div class="studio-stat">
           <span class="studio-stat-label">Daily Streak</span>
           <strong class="studio-stat-value" data-testid="studio-streak">
             {state.streak} {state.streak === 1 ? 'day' : 'days'}
-          </strong>
-        </div>
-        <div class="studio-stat">
-          <span class="studio-stat-label">Lessons</span>
-          <strong class="studio-stat-value">
-            {state.completedLessons.length} / {STUDIO_LESSONS.length}
           </strong>
         </div>
         <div class="studio-stat">
@@ -150,9 +185,13 @@ export function LearningStudio() {
             {boxCounts[3]} / {STUDIO_FLASHCARDS.length}
           </strong>
         </div>
-        <button type="button" class="btn studio-reset-btn" onClick={handleReset}>
-          Reset
-        </button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn" onClick={handleExport}>Export</button>
+          <button type="button" class="btn" onClick={handleImport}>Import</button>
+          <button type="button" class="btn studio-reset-btn" onClick={handleReset}>
+            Reset
+          </button>
+        </div>
       </div>
 
       <div class="studio-tabs" role="tablist" aria-label="Studio modes">
