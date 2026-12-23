@@ -92,15 +92,6 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
   description={`Estimate 2026 take-home pay in ${state.name} (${typeLabel}). Compare federal, FICA, and state taxes across $50k to $200k salaries.`}
   jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
 >
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
-    <a href="/category/tax-salary">Tax &amp; Salary</a>
-    <span aria-hidden="true">/</span>
-    <a href="/take-home-paycheck">Take-Home Paycheck</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{state.name}</span>
-  </nav>
 
   <h1>{state.name} Take-Home Paycheck (2026)</h1>
   <p class="lead">{state.note}</p>

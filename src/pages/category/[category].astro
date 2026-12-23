@@ -39,11 +39,6 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
   description={intro}
   jsonLd={[collectionJsonLd, bcJsonLd]}
 >
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{cat.label}</span>
-  </nav>
 
   <section class="hub-hero">
     <h1>{cat.label} Calculators ({items.length})</h1>

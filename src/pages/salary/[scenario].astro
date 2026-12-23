@@ -76,15 +76,6 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
   description={`Convert ${kind === 'hourly' ? `$${value}/hour` : `${formatCurrency(value, true)}/year`} into hourly, weekly, biweekly, monthly, and annual pay with estimated 2026 federal taxes.`}
   jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
 >
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
-    <a href="/category/tax-salary">Tax &amp; Salary</a>
-    <span aria-hidden="true">/</span>
-    <a href="/salary">Salary Calculator</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{kind === 'hourly' ? `$${value}/hr` : formatShortDollar(value)}</span>
-  </nav>
 
   <h1>{titleText}</h1>
   <p class="lead">

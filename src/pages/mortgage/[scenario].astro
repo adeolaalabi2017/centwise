@@ -69,15 +69,6 @@ const siblings = MORTGAGE_AMOUNTS.filter((a) => a !== amount);
   description={`Monthly principal and interest payments for a ${fullAmt} mortgage across 5.5% to 7.5% interest rates for both 15-year and 30-year fixed terms.`}
   jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
 >
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
-    <a href="/category/mortgage-real-estate">Mortgage &amp; Real Estate</a>
-    <span aria-hidden="true">/</span>
-    <a href="/mortgage">Mortgage Calculator</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{shortAmt} payment</span>
-  </nav>
 
   <h1>{fullAmt} Mortgage Payment</h1>
   <p class="lead">

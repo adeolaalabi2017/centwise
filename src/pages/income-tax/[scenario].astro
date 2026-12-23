@@ -52,15 +52,6 @@ const siblings = TAX_INCOMES.filter((i) => i !== income);
   description={`Exact 2026 IRS tax bracket breakdown, FICA taxes, and estimated take-home pay on a ${fullInc} salary for Single and Married Filing Jointly.`}
   jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
 >
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
-    <a href="/category/tax-salary">Tax &amp; Salary</a>
-    <span aria-hidden="true">/</span>
-    <a href="/income-tax">Income Tax Calculator</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{shortInc} (2026)</span>
-  </nav>
 
   <h1>2026 Federal Income Tax on {fullInc}</h1>
   <p class="lead">

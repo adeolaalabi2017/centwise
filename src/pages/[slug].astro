@@ -51,13 +51,7 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
   description={calc.description}
   jsonLd={[appJsonLd, bcJsonLd]}
 >
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
-    <a href={`/category/${calc.category}`}>{categoryLabel}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{calc.title}</span>
-  </nav>
+
   <h1>{calc.title}</h1>
   <p class="lead">{calc.description}</p>
 

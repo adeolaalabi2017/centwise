@@ -43,13 +43,6 @@ const jsonLd = guide.faqs.length > 0 ? [articleJsonLd, bcJsonLd, faqJsonLd(guide
   description={guide.description}
   jsonLd={jsonLd}
 >
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
-    <a href="/guides">Guides</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{guide.category}</span>
-  </nav>
 
   <h1>{guide.title}</h1>
   <p class="lead">{guide.description}</p>

@@ -53,15 +53,6 @@ const siblings = INFLATION_YEARS.filter((y) => y !== year);
   description={`Calculate U.S. inflation from ${year} to 2026 using CPI-U data. Cumulative inflation is ${formatPercent(base100.totalInflation, 1)} (${formatPercent(base100.avgAnnualRate, 2)}/year average).`}
   jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
 >
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
-    <a href="/category/other">Other</a>
-    <span aria-hidden="true">/</span>
-    <a href="/inflation">Inflation Calculator</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{year} → 2026</span>
-  </nav>
 
   <h1>$100 in {year} → 2026 Dollars</h1>
   <p class="lead">
