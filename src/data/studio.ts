@@ -1,3 +1,5 @@
+import { GLOSSARY_TERMS, type GlossaryTerm } from './glossary';
+
 export interface SectionQuestion {
   prompt: string;
   options: [string, string, string, string];
@@ -494,3 +496,79 @@ export const STUDIO_QA: StudioQA[] = [
     calculatorSlug: 'debt-payoff',
   },
 ];
+
+// ---- Auto-generated Lessons, Flashcards & Q&A from Centwise Glossary (36 terms) ----
+function buildGlossaryDistractors(term: GlossaryTerm, pool: GlossaryTerm[], seed: number): [string, string, string, string] {
+  const others = pool.filter((t) => t.slug !== term.slug);
+  const rotated = [...others.slice(seed % others.length), ...others.slice(0, seed % others.length)];
+  const distractors = rotated.slice(0, 3).map((t) => t.shortDef);
+  const correctIndex = seed % 4;
+  const options = [...distractors];
+  options.splice(correctIndex, 0, term.shortDef);
+  return options as [string, string, string, string];
+}
+
+const glossaryCategories = Array.from(new Set(GLOSSARY_TERMS.map((t) => t.category)));
+
+const GLOSSARY_LESSONS: StudioLesson[] = glossaryCategories.map((category) => {
+  const terms = GLOSSARY_TERMS.filter((t) => t.category === category);
+  return {
+    id: `glossary-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    title: category,
+    topic: category,
+    summary: `Master all ${terms.length} key ${category.toLowerCase()} terms with definitions, formulas, and worked examples.`,
+    minutes: Math.max(4, Math.ceil(terms.length * 0.75)),
+    sections: terms.map((term, idx) => {
+      const correctIndex = (idx % 4) as 0 | 1 | 2 | 3;
+      const options = buildGlossaryDistractors(term, GLOSSARY_TERMS, idx);
+      const takeaway = term.formula
+        ? `Formula: ${term.formula} — Example: ${term.example}`
+        : `Example: ${term.example}`;
+      return {
+        id: term.slug,
+        title: term.term,
+        paragraphs: [term.shortDef, term.explanation],
+        takeaway,
+        calculatorSlug: term.relatedSlugs[0],
+        calculatorLabel: term.relatedSlugs[0] ? `${term.relatedSlugs[0].replace(/-/g, ' ')} calculator` : undefined,
+        question: {
+          prompt: `Which definition best describes ${term.term}?`,
+          options,
+          correctIndex,
+          explanation: `${term.term}: ${term.shortDef}`,
+        },
+      };
+    }),
+  };
+});
+
+const existingFlashcardFronts = new Set(STUDIO_FLASHCARDS.map((c) => c.front.toLowerCase()));
+const GLOSSARY_FLASHCARDS: StudioFlashcard[] = GLOSSARY_TERMS
+  .filter((t) => !existingFlashcardFronts.has(t.term.toLowerCase()))
+  .map((term) => ({
+    id: `fc-gl-${term.slug}`,
+    topic: term.category,
+    front: term.term,
+    back: term.formula
+      ? `${term.shortDef} Formula: ${term.formula}`
+      : term.shortDef,
+    calculatorSlug: term.relatedSlugs[0],
+  }));
+
+const GLOSSARY_QA: StudioQA[] = GLOSSARY_TERMS.map((term, idx) => {
+  const correctIndex = ((idx + 1) % 4) as 0 | 1 | 2 | 3;
+  const options = buildGlossaryDistractors(term, GLOSSARY_TERMS, idx + 1);
+  return {
+    id: `qa-gl-${term.slug}`,
+    topic: term.category,
+    question: `What does "${term.term}" mean?`,
+    options,
+    correctIndex,
+    explanation: `${term.explanation} Example: ${term.example}`,
+    calculatorSlug: term.relatedSlugs[0],
+  };
+});
+
+STUDIO_LESSONS.push(...GLOSSARY_LESSONS);
+STUDIO_FLASHCARDS.push(...GLOSSARY_FLASHCARDS);
+STUDIO_QA.push(...GLOSSARY_QA);

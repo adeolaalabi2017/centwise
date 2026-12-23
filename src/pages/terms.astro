@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME } from '../config/site';
+import { breadcrumbJsonLd } from '../lib/pseo';
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Terms of Use', path: '/terms' },
+]);
+---
+
+<Layout
+  title={`Terms of Use | ${SITE_NAME}`}
+  description={`Terms of use for ${SITE_NAME} financial calculators, guides, glossary, and learning studio.`}
+  jsonLd={[bcJsonLd]}
+>
+  <section class="hub-hero">
+    <h1>Terms of Use</h1>
+    <p class="lead" style="margin-bottom:0">
+      Last updated: December 24, 2026
+    </p>
+  </section>
+
+  <article class="prose-page">
+    <h2>Acceptance of Terms</h2>
+    <p>
+      By accessing or using {SITE_NAME}, you agree to these Terms of Use. If you do not agree, please discontinue use of the site.
+    </p>
+
+    <h2>Educational &amp; Informational Use Only</h2>
+    <p>
+      All calculators, guides, glossary definitions, and learning modules on {SITE_NAME} are provided strictly for
+      educational and informational purposes. Nothing on this site constitutes financial, investment, tax, legal, or
+      accounting advice.
+    </p>
+
+    <h2>No Warranty of Accuracy</h2>
+    <p>
+      We strive to keep formulas and 2026 U.S. tax, payroll, and retirement reference figures accurate, but results are
+      estimates based on simplified models. The site is provided &ldquo;as is&rdquo; without warranties of any kind.
+    </p>
+
+    <h2>Embeddable Widgets</h2>
+    <p>
+      You may embed {SITE_NAME} calculators on your own website using the snippets provided on <code>/embed</code>,
+      provided the attribution link remains intact and visible.
+    </p>
+
+    <h2>Limitation of Liability</h2>
+    <p>
+      {SITE_NAME} is not liable for any financial loss, tax penalty, or other damages arising from reliance on
+      estimates or educational content provided on this site.
+    </p>
+  </article>
+</Layout>

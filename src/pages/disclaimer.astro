@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME } from '../config/site';
+import { breadcrumbJsonLd } from '../lib/pseo';
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Disclaimer', path: '/disclaimer' },
+]);
+---
+
+<Layout
+  title={`Financial Disclaimer | ${SITE_NAME}`}
+  description={`Important disclaimer about estimates, tax models, and educational content on ${SITE_NAME}.`}
+  jsonLd={[bcJsonLd]}
+>
+  <section class="hub-hero">
+    <h1>Financial Disclaimer</h1>
+    <p class="lead" style="margin-bottom:0">
+      Last updated: December 24, 2026
+    </p>
+  </section>
+
+  <article class="prose-page">
+    <h2>Not Professional Advice</h2>
+    <p>
+      {SITE_NAME} does not provide personalized financial, tax, mortgage, or legal advice. Before making major
+      financial decisions—such as buying a home, taking on debt, refinancing, or planning retirement distributions—consult
+      a qualified financial advisor, CPA, or licensed attorney.
+    </p>
+
+    <h2>Simplified Models &amp; Estimates</h2>
+    <p>
+      Calculators use standard financial formulas and 2026 federal/state reference tables. Individual results may
+      differ due to lender-specific fees, compounding conventions, tax credits, deductions, Section 125 pre-tax
+      benefits, local taxes, or future law changes.
+    </p>
+
+    <h2>External Links &amp; Data</h2>
+    <p>
+      Exchange rates in the currency calculator are fetched for convenience and may differ from rates offered by
+      banks or payment providers.
+    </p>
+  </article>
+</Layout>

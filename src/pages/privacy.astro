@@ -1,0 +1,52 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME, SITE_URL } from '../config/site';
+import { breadcrumbJsonLd } from '../lib/pseo';
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Privacy Policy', path: '/privacy' },
+]);
+---
+
+<Layout
+  title={`Privacy Policy | ${SITE_NAME}`}
+  description={`How ${SITE_NAME} handles your data: all financial calculations and learning progress run locally in your browser.`}
+  jsonLd={[bcJsonLd]}
+>
+  <section class="hub-hero">
+    <h1>Privacy Policy</h1>
+    <p class="lead" style="margin-bottom:0">
+      Last updated: December 24, 2026
+    </p>
+  </section>
+
+  <article class="prose-page">
+    <h2>Local-First by Design</h2>
+    <p>
+      {SITE_NAME} ({SITE_URL}) is a static, client-side web application. All calculator inputs, tax estimates,
+      and learning studio activity run entirely in your browser. We do not require accounts, and we do not
+      transmit your financial inputs to our servers.
+    </p>
+
+    <h2>Browser Storage</h2>
+    <p>We use your browser's <code>localStorage</code> solely to remember:</p>
+    <ul>
+      <li>Your light or dark theme preference (<code>theme</code>).</li>
+      <li>Your Personal Finance &amp; Investing Studio progress on <code>/learn</code>, including XP, daily streak, completed lessons, and Leitner flashcard boxes (<code>centwise-studio-v1</code>).</li>
+    </ul>
+    <p>You can clear this data at any time using the Reset button on <code>/learn</code> or your browser settings.</p>
+
+    <h2>URL Parameters</h2>
+    <p>
+      To make calculator scenarios shareable, calculator inputs may be synced to the page URL query string
+      (for example, <code>?price=375000</code>). Only share links containing numbers you are comfortable sharing.
+    </p>
+
+    <h2>External Requests</h2>
+    <p>
+      The currency calculator may request exchange rates from the public Frankfurter API when online.
+      All other calculators and reference datasets are bundled statically with the site.
+    </p>
+  </article>
+</Layout>
