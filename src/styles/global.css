@@ -1820,3 +1820,7 @@ table.data-table tbody td {
     padding: 0 0 18px 0;
   }
 }
+
+.hub-hero:first-child {
+  margin-top: 24px;
+}
