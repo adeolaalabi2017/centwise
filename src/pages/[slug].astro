@@ -61,7 +61,7 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
   <h1>{calc.title}</h1>
   <p class="lead">{calc.description}</p>
 
-  <CalculatorLoader client:load slug={calc.slug} />
+  <CalculatorLoader client:load slug={calc.slug} title={calc.title} description={calc.description} />
 
   <section class="formula-note">
     <h2>How it works</h2>

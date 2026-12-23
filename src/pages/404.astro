@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME } from '../config/site';
+---
+
+<Layout
+  title={`Page Not Found | ${SITE_NAME}`}
+  description="The page you requested could not be found. Browse Centwise financial calculators, guides, glossary, and learning studio."
+>
+  <section class="hub-hero" style="text-align:center">
+    <h1>Page not found</h1>
+    <p class="lead" style="margin:0 auto 20px">
+      We couldn't find that URL. Try jumping back to one of our main sections below.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+      <a class="btn btn-primary" href="/">All Calculators</a>
+      <a class="btn" href="/learn">Learning Studio</a>
+      <a class="btn" href="/guides">Guides</a>
+      <a class="btn" href="/glossary">Glossary</a>
+    </div>
+  </section>
+</Layout>

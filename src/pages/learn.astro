@@ -9,12 +9,23 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
   { name: 'Home', path: '/' },
   { name: 'Learn', path: '/learn' },
 ]);
+
+const learningJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: `${SITE_NAME} Personal Finance & Investing Studio`,
+  description:
+    'Interactive client-side learning studio for adults with structured lessons, 3-box Leitner flashcards, and practice Q&A.',
+  educationalLevel: 'Adult Education',
+  isAccessibleForFree: true,
+  inLanguage: 'en-US',
+};
 ---
 
 <Layout
   title={`Personal Finance & Investing Studio | ${SITE_NAME}`}
   description="Interactive client-side learning studio with structured lessons, 3-box Leitner flashcards, practice Q&A, XP rewards, and daily streak tracking."
-  jsonLd={[bcJsonLd]}
+  jsonLd={[learningJsonLd, bcJsonLd]}
 >
   <section class="hub-hero">
     <h1>Personal Finance &amp; Investing Studio</h1>

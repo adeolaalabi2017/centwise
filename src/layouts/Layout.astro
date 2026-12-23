@@ -1,16 +1,22 @@
 ---
 import '../styles/global.css';
+import '@fontsource/nunito/600.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/plus-jakarta-sans/700.css';
+import '@fontsource/plus-jakarta-sans/800.css';
 import { SITE_NAME, SITE_TAGLINE } from '../config/site';
 
 interface Props {
   title: string;
   description: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  ogImage?: string;
 }
 
-const { title, description, jsonLd } = Astro.props;
+const { title, description, jsonLd, ogImage = '/og-card.png' } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
-const ogImageUrl = new URL('/og-card.png', Astro.site).href;
+const ogImageUrl = new URL(ogImage, Astro.site).href;
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
@@ -38,12 +44,6 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
-      rel="stylesheet"
-    />
     <script is:inline>
       (function () {
         try {
