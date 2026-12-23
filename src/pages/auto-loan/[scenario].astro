@@ -1,0 +1,140 @@
+---
+import { SITE_NAME } from '../../config/site';
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { schedule } from '../../lib/finance/amortize';
+import { formatCurrency } from '../../lib/format';
+import { AUTO_LOAN_AMOUNTS, breadcrumbJsonLd, faqJsonLd, formatShortDollar } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  return AUTO_LOAN_AMOUNTS.map((amount) => ({
+    params: { scenario: `${amount}-car-loan-payment` },
+    props: { amount },
+  }));
+}
+
+interface Props {
+  amount: number;
+}
+
+const { amount } = Astro.props;
+const terms = [36, 48, 60, 72];
+const rates = [0.05, 0.069, 0.085, 0.1];
+
+const matrix = rates.map((r) => ({
+  rateLabel: `${(r * 100).toFixed(1)}%`,
+  cells: terms.map((m) => schedule({ principal: amount, annualRate: r, months: m })!),
+}));
+
+const base60 = schedule({ principal: amount, annualRate: 0.069, months: 60 })!;
+const shortAmt = formatShortDollar(amount);
+const fullAmt = formatCurrency(amount, true);
+
+const faqs = [
+  {
+    question: `What is the monthly payment on a ${fullAmt} car loan for 60 months?`,
+    answer: `At 6.9% APR over 60 months, a ${fullAmt} auto loan costs ${formatCurrency(base60.monthlyPayment)} per month and ${formatCurrency(base60.totalInterest)} in total interest.`,
+  },
+  {
+    question: `How much does a 36-month term cost vs 72 months on ${fullAmt}?`,
+    answer: `At 6.9% APR, a 36-month payment is ${formatCurrency(matrix[1].cells[0].monthlyPayment)}/mo (${formatCurrency(matrix[1].cells[0].totalInterest)} interest) while a 72-month payment drops to ${formatCurrency(matrix[1].cells[3].monthlyPayment)}/mo (${formatCurrency(matrix[1].cells[3].totalInterest)} interest).`,
+  },
+  {
+    question: `Does this include sales tax and dealer fees?`,
+    answer: `No. These figures reflect the exact financed loan principal of ${fullAmt}. Use the interactive auto loan calculator to add sales tax, trade-in value, and fees.`,
+  },
+];
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Auto', path: '/category/auto' },
+  { name: 'Auto Loan Calculator', path: '/auto-loan' },
+  { name: `${shortAmt} car loan`, path: `/auto-loan/${amount}-car-loan-payment` },
+]);
+const siblings = AUTO_LOAN_AMOUNTS.filter((a) => a !== amount);
+---
+
+<Layout
+  title={`${fullAmt} Car Loan Payment (36–72 Mo Matrix) | ${SITE_NAME}`}
+  description={`Monthly auto loan payments for a ${fullAmt} financed balance across 36, 48, 60, and 72 months at 5.0% to 10.0% APR.`}
+  jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/category/auto">Auto</a>
+    <span aria-hidden="true">/</span>
+    <a href="/auto-loan">Auto Loan Calculator</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{shortAmt} payment</span>
+  </nav>
+
+  <h1>{fullAmt} Car Loan Payment</h1>
+  <p class="lead">
+    Monthly payment matrix for a {fullAmt} auto loan across common repayment terms and APR tiers, before sales tax, trade-in credit, or registration fees.
+  </p>
+
+  <div class="primary-result" style="max-width:680px">
+    <div class="primary-label">60 months at 6.9% APR</div>
+    <div class="primary-value">{formatCurrency(base60.monthlyPayment)} / mo</div>
+    <div class="primary-sub">Total interest: {formatCurrency(base60.totalInterest)} · Total repaid: {formatCurrency(base60.totalPayment)}</div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href={`/auto-loan?price=${amount}&down=0&trade=0&tax=0&fees=0&rate=6.9&months=60`}>
+      Customize {shortAmt} car loan with tax &amp; trade-in
+    </a>
+  </div>
+
+  <section class="pseo-section">
+    <div class="table-block">
+      <div class="chart-title">Monthly payment by APR &amp; term ({fullAmt} financed)</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>APR</th>
+              <th>36 months</th>
+              <th>48 months</th>
+              <th>60 months</th>
+              <th>72 months</th>
+            </tr>
+          </thead>
+          <tbody>
+            {matrix.map((row) => (
+              <tr>
+                <td><strong>{row.rateLabel}</strong></td>
+                {row.cells.map((c) => (
+                  <td>{formatCurrency(c.monthlyPayment)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pseo-section">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.question}</h3>
+          <p>{f.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="related-section">
+    <h2>Compare other auto loan amounts</h2>
+    <ul class="scenario-links">
+      {siblings.map((amt) => (
+        <li><a href={`/auto-loan/${amt}-car-loan-payment`}>{formatShortDollar(amt)} car loan</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <Disclaimer />
+</Layout>

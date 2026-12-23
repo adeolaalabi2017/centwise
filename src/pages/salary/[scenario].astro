@@ -1,0 +1,177 @@
+---
+import { SITE_NAME } from '../../config/site';
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { calculateTax2026 } from '../../lib/finance/tax/engine';
+import { formatCurrency, formatPercent } from '../../lib/format';
+import { ANNUAL_SALARIES, HOURLY_RATES, breadcrumbJsonLd, faqJsonLd, formatShortDollar } from '../../lib/pseo';
+
+interface Props {
+  kind: 'hourly' | 'annual';
+  value: number;
+}
+
+export function getStaticPaths() {
+  const hourly = HOURLY_RATES.map((rate) => ({
+    params: { scenario: `${rate}-an-hour-is-how-much-a-year` },
+    props: { kind: 'hourly' as const, value: rate },
+  }));
+  const annual = ANNUAL_SALARIES.map((sal) => ({
+    params: { scenario: `${sal}-a-year-is-how-much-an-hour` },
+    props: { kind: 'annual' as const, value: sal },
+  }));
+  return [...hourly, ...annual];
+}
+
+const { kind, value } = Astro.props;
+const annualGross = kind === 'hourly' ? value * 40 * 52 : value;
+const hourlyRate = kind === 'hourly' ? value : value / (40 * 52);
+const tax = calculateTax2026({ grossIncome: annualGross, filingStatus: 'single' })!;
+const netAnnual = tax.netIncome;
+
+const titleText =
+  kind === 'hourly'
+    ? `$${value} an Hour Is How Much a Year?`
+    : `${formatCurrency(value, true)} a Year Is How Much an Hour?`;
+
+const primaryLabel = kind === 'hourly' ? 'Annual gross salary (40 hrs/wk × 52 wks)' : 'Hourly equivalent (40 hrs/wk × 52 wks)';
+const primaryVal = kind === 'hourly' ? formatCurrency(annualGross, true) : `${formatCurrency(hourlyRate)} / hr`;
+
+const periods = [
+  { label: 'Hourly', gross: hourlyRate, net: netAnnual / 2080 },
+  { label: 'Daily (8 hrs)', gross: hourlyRate * 8, net: netAnnual / 260 },
+  { label: 'Weekly (40 hrs)', gross: annualGross / 52, net: netAnnual / 52 },
+  { label: 'Biweekly (80 hrs)', gross: annualGross / 26, net: netAnnual / 26 },
+  { label: 'Semimonthly', gross: annualGross / 24, net: netAnnual / 24 },
+  { label: 'Monthly', gross: annualGross / 12, net: netAnnual / 12 },
+  { label: 'Annual', gross: annualGross, net: netAnnual },
+];
+
+const faqs = [
+  {
+    question: titleText,
+    answer: `Working full-time (40 hours/week for 52 weeks, or 2,080 hours/year), $${hourlyRate.toFixed(2)}/hour equals ${formatCurrency(annualGross, true)} per year before taxes, or roughly ${formatCurrency(annualGross / 12)} per month gross.`,
+  },
+  {
+    question: `How much is ${formatCurrency(annualGross, true)} a year after 2026 federal taxes?`,
+    answer: `For a single filer taking the 2026 standard deduction ($16,100), federal income tax is ${formatCurrency(tax.federalTax)} and FICA is ${formatCurrency(tax.ficaTax)}, leaving about ${formatCurrency(netAnnual)} per year (${formatCurrency(netAnnual / 26)} biweekly) before state taxes.`,
+  },
+  {
+    question: `What is the monthly take-home pay for ${formatCurrency(annualGross, true)} gross?`,
+    answer: `Estimated monthly take-home pay after 2026 federal income tax and FICA is ${formatCurrency(netAnnual / 12)} (assuming no state income tax or pre-tax 401(k)/HSA deductions).`,
+  },
+];
+
+const slug = kind === 'hourly' ? `${value}-an-hour-is-how-much-a-year` : `${value}-a-year-is-how-much-an-hour`;
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Tax and Salary', path: '/category/tax-salary' },
+  { name: 'Salary Calculator', path: '/salary' },
+  { name: kind === 'hourly' ? `$${value}/hr to year` : `${formatShortDollar(value)}/yr to hour`, path: `/salary/${slug}` },
+]);
+---
+
+<Layout
+  title={`${titleText} (2026 After Tax) | ${SITE_NAME}`}
+  description={`Convert ${kind === 'hourly' ? `$${value}/hour` : `${formatCurrency(value, true)}/year`} into hourly, weekly, biweekly, monthly, and annual pay with estimated 2026 federal taxes.`}
+  jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/category/tax-salary">Tax &amp; Salary</a>
+    <span aria-hidden="true">/</span>
+    <a href="/salary">Salary Calculator</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{kind === 'hourly' ? `$${value}/hr` : formatShortDollar(value)}</span>
+  </nav>
+
+  <h1>{titleText}</h1>
+  <p class="lead">
+    Full-time gross pay breakdown (2,080 hours/year) paired with estimated 2026 single-filer federal income tax and FICA withholding.
+  </p>
+
+  <div class="primary-result" style="max-width:680px">
+    <div class="primary-label">{primaryLabel}</div>
+    <div class="primary-value">{primaryVal}</div>
+    <div class="primary-sub">
+      Est. 2026 net take-home (Single, no state tax): {formatCurrency(netAnnual, true)}/yr · {formatCurrency(netAnnual / 12)}/mo
+    </div>
+  </div>
+
+  <div class="metrics-grid" style="max-width:860px;margin-top:20px">
+    <div>
+      <div class="metric-label">2026 Federal income tax</div>
+      <div class="metric-value">{formatCurrency(tax.federalTax)}</div>
+    </div>
+    <div>
+      <div class="metric-label">FICA (SS + Medicare)</div>
+      <div class="metric-value">{formatCurrency(tax.ficaTax)}</div>
+    </div>
+    <div>
+      <div class="metric-label">Effective tax rate (fed + FICA)</div>
+      <div class="metric-value">{formatPercent(tax.effectiveTotalRate, 1)}</div>
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href={`/salary?amount=${value}&period=${kind}`}>
+      Adjust hours, holidays &amp; vacation
+    </a>
+    <a class="btn" href={`/take-home-paycheck?annualSalary=${Math.round(annualGross)}`}>
+      Estimate paycheck with 401(k) &amp; state tax
+    </a>
+  </div>
+
+  <section class="pseo-section">
+    <div class="table-block">
+      <div class="chart-title">Pay period breakdown (gross vs est. 2026 after-tax)</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Gross pay</th>
+              <th>Est. net pay (Single)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {periods.map((p) => (
+              <tr>
+                <td><strong>{p.label}</strong></td>
+                <td>{formatCurrency(p.gross)}</td>
+                <td>{formatCurrency(p.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pseo-section">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.question}</h3>
+          <p>{f.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="related-section">
+    <h2>More salary &amp; hourly conversions</h2>
+    <ul class="scenario-links">
+      {HOURLY_RATES.map((r) => (
+        <li><a href={`/salary/${r}-an-hour-is-how-much-a-year`}>${r}/hr</a></li>
+      ))}
+      {ANNUAL_SALARIES.map((s) => (
+        <li><a href={`/salary/${s}-a-year-is-how-much-an-hour`}>{formatShortDollar(s)}/yr</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <Disclaimer />
+</Layout>

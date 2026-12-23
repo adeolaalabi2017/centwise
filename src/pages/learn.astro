@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import { LearningStudio } from '../components/LearningStudio';
+import { SITE_NAME } from '../config/site';
+import { breadcrumbJsonLd } from '../lib/pseo';
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Learn', path: '/learn' },
+]);
+---
+
+<Layout
+  title={`Personal Finance & Investing Studio | ${SITE_NAME}`}
+  description="Interactive client-side learning studio with structured lessons, 3-box Leitner flashcards, practice Q&A, XP rewards, and daily streak tracking."
+  jsonLd={[bcJsonLd]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Learn</span>
+  </nav>
+
+  <section class="hub-hero">
+    <h1>Personal Finance &amp; Investing Studio</h1>
+    <p class="lead" style="margin-bottom:0">
+      Bite-sized adult lessons, 3-box Leitner flashcards, and practice Q&amp;A. Everything runs privately in your browser and saves locally.
+    </p>
+  </section>
+
+  <LearningStudio client:load />
+
+  <Disclaimer />
+</Layout>

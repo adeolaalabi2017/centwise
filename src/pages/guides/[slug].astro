@@ -1,0 +1,134 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { SITE_NAME } from '../../config/site';
+import { GUIDES, type GuideItem } from '../../data/guides';
+import { breadcrumbJsonLd, faqJsonLd } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: GuideItem;
+}
+
+const { guide } = Astro.props;
+const others = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 4);
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: guide.title,
+  description: guide.description,
+  author: { '@type': 'Organization', name: SITE_NAME },
+  publisher: { '@type': 'Organization', name: SITE_NAME },
+  dateModified: '2026-12-23',
+};
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Guides', path: '/guides' },
+  { name: guide.title, path: `/guides/${guide.slug}` },
+]);
+
+const jsonLd = guide.faqs.length > 0 ? [articleJsonLd, bcJsonLd, faqJsonLd(guide.faqs)] : [articleJsonLd, bcJsonLd];
+---
+
+<Layout
+  title={`${guide.title} | ${SITE_NAME}`}
+  description={guide.description}
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/guides">Guides</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{guide.category}</span>
+  </nav>
+
+  <h1>{guide.title}</h1>
+  <p class="lead">{guide.description}</p>
+
+  <div class="primary-result" style="max-width:680px">
+    <div class="primary-label">{guide.takeawayLabel}</div>
+    <div class="primary-value">{guide.takeawayValue}</div>
+    <div class="primary-sub">{guide.takeawaySub}</div>
+  </div>
+
+  <div class="pseo-cta-row">
+    {guide.ctas.map((cta, idx) => (
+      <a class={`btn ${idx === 0 ? 'btn-primary' : ''}`} href={cta.href}>
+        {cta.label}
+      </a>
+    ))}
+  </div>
+
+  {guide.sections.map((sec) => (
+    <section class="pseo-section">
+      <h2>{sec.heading}</h2>
+      {sec.paragraphs.map((p) => (
+        <p style="max-width:74ch;color:var(--ink-muted)">{p}</p>
+      ))}
+      {sec.table && (
+        <div class="table-block" style="margin-top:14px">
+          <div class="chart-title">{sec.table.title}</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  {sec.table.headers.map((h) => (
+                    <th>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {sec.table.rows.map((row) => (
+                  <tr>
+                    {row.map((cell, ci) => (
+                      <td>{ci === 0 ? <strong>{cell}</strong> : cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </section>
+  ))}
+
+  {guide.faqs.length > 0 && (
+    <section class="pseo-section">
+      <h2>Frequently asked questions</h2>
+      <div class="faq-list">
+        {guide.faqs.map((f) => (
+          <div class="faq-item">
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="related-section">
+    <h2>More guides</h2>
+    <ul class="guide-grid">
+      {others.map((o) => (
+        <li>
+          <a class="guide-card" href={`/guides/${o.slug}`}>
+            <span class="guide-card-cat">{o.category}</span>
+            <span class="guide-card-title">{o.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Disclaimer />
+</Layout>

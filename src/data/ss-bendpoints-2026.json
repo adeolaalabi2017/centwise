@@ -1,0 +1,14 @@
+{
+  "year": 2026,
+  "source": "SSA PIA Bend Points & 2026 COLA Fact Sheet (https://www.ssa.gov/oact/cola/bendpoints.html)",
+  "asOf": "2026",
+  "cola": 0.028,
+  "wageBase": 184500,
+  "maxMonthlyBenefitFRA": 4152,
+  "piaBendPoints": [1286, 7749],
+  "piaRates": [0.90, 0.32, 0.15],
+  "fullRetirementAgeDefault": 67,
+  "earlyReductionFirst36PerMonth": 0.005555555555555556,
+  "earlyReductionBeyond36PerMonth": 0.004166666666666667,
+  "delayedCreditPerMonth": 0.006666666666666667
+}

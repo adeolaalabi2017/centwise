@@ -1,0 +1,81 @@
+---
+import { SITE_NAME } from '../../config/site';
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { CALCULATORS, CATEGORIES, type CategoryMeta } from '../../calculators/registry';
+import { CATEGORY_INTROS, breadcrumbJsonLd, getScenariosForCategory } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((cat) => ({
+    params: { category: cat.id },
+    props: { cat },
+  }));
+}
+
+interface Props {
+  cat: CategoryMeta;
+}
+
+const { cat } = Astro.props;
+const items = CALCULATORS.filter((c) => c.category === cat.id);
+const scenarios = getScenariosForCategory(cat.id);
+const intro = CATEGORY_INTROS[cat.id];
+
+const collectionJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${cat.label} Calculators`,
+  description: intro,
+};
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: cat.label, path: `/category/${cat.id}` },
+]);
+---
+
+<Layout
+  title={`${cat.label} Calculators | ${SITE_NAME}`}
+  description={intro}
+  jsonLd={[collectionJsonLd, bcJsonLd]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{cat.label}</span>
+  </nav>
+
+  <section class="hub-hero">
+    <h1>{cat.label} Calculators ({items.length})</h1>
+    <p class="lead" style="margin-bottom:0">{intro}</p>
+  </section>
+
+  <section class="category-section">
+    <h2>All {cat.label} tools</h2>
+    <ul class="calc-grid">
+      {items.map((c) => (
+        <li>
+          <a class="calc-link" href={`/${c.slug}`}>
+            <span class="calc-link-title">{c.title}</span>
+            <span class="calc-link-desc">{c.description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {scenarios.length > 0 && (
+    <section class="related-section">
+      <h2>Popular pre-calculated scenarios</h2>
+      <ul class="scenario-links">
+        {scenarios.map((sc) => (
+          <li>
+            <a href={sc.href}>{sc.label}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <Disclaimer />
+</Layout>

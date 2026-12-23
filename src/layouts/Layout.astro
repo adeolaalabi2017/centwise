@@ -1,0 +1,134 @@
+---
+import '../styles/global.css';
+import { SITE_NAME, SITE_TAGLINE } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const { title, description, jsonLd } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL('/og-card.png', Astro.site).href;
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#007a20" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+    {jsonLdList.map((block) => (
+      <script type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 64 64"
+            aria-hidden="true"
+            style="flex-shrink:0;display:block;"
+          >
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#0c241d" stroke="#88e34b" stroke-width="3" />
+            <rect x="16" y="13" width="32" height="11" rx="2.5" fill="#88e34b" />
+            <rect x="16" y="29" width="8.5" height="8.5" rx="2" fill="#ffffff" />
+            <rect x="27.75" y="29" width="8.5" height="8.5" rx="2" fill="#ffffff" />
+            <rect x="39.5" y="29" width="8.5" height="20" rx="2" fill="#88e34b" />
+            <rect x="16" y="40.5" width="8.5" height="8.5" rx="2" fill="#ffffff" />
+            <rect x="27.75" y="40.5" width="8.5" height="8.5" rx="2" fill="#ffffff" />
+          </svg>
+          <span>{SITE_NAME}</span>
+        </a>
+        <nav class="header-actions" aria-label="Main navigation">
+          <a class="header-nav-link nav-hide-sm" href="/#all-calculators">Calculators</a>
+          <a class="header-nav-link" href="/learn">Learn</a>
+          <a class="header-nav-link" href="/guides">Guides</a>
+          <a class="header-nav-link" href="/glossary">Glossary</a>
+          <a class="header-nav-link nav-hide-sm" href="/embed">Embed</a>
+          <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>{SITE_NAME} — {SITE_TAGLINE}. All calculations run locally in your browser.</span>
+        <div class="footer-links">
+          <a href="/learn">Learn</a>
+          <a href="/guides">Guides</a>
+          <a href="/glossary">Glossary</a>
+          <a href="/embed">Embed Widgets</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        function updateLabel() {
+          var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+          if (btn) btn.textContent = dark ? 'Light' : 'Dark';
+        }
+        updateLabel();
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('theme', next);
+            } catch (e) {}
+            updateLabel();
+          });
+        }
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+import { SITE_NAME } from '../config/site';
+
+interface Props {
+  title: string;
+  fullUrl: string;
+  calcTitle: string;
+}
+
+const { title, fullUrl, calcTitle } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="embed-body">
+    <div class="embed-container">
+      <div class="embed-title">{calcTitle}</div>
+      <slot />
+      <footer class="embed-footer">
+        <a href={fullUrl} target="_blank" rel="noopener">
+          Powered by <strong>{SITE_NAME}</strong> — Open full {calcTitle} ↗
+        </a>
+      </footer>
+    </div>
+  </body>
+</html>

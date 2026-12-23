@@ -1,0 +1,15 @@
+{
+  "year": 2026,
+  "source": "SSA 2026 COLA Fact Sheet (https://www.ssa.gov/news/press/factsheets/colafacts2026.pdf) & IRS Topic 751",
+  "asOf": "2026",
+  "socialSecurityRate": 0.062,
+  "socialSecurityWageBase": 184500,
+  "medicareRate": 0.0145,
+  "additionalMedicareRate": 0.009,
+  "additionalMedicareThreshold": {
+    "single": 200000,
+    "mfj": 250000,
+    "mfs": 125000,
+    "hoh": 200000
+  }
+}

@@ -1,0 +1,53 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { SITE_NAME } from '../../config/site';
+import { GUIDES } from '../../data/guides';
+import { breadcrumbJsonLd } from '../../lib/pseo';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `Financial Guides & 2026 Reference Tables | ${SITE_NAME}`,
+    description: 'Data-backed U.S. personal finance guides covering 2026 federal tax brackets, retirement limits, state taxes, mortgages, debt payoff, and auto financing.',
+  },
+  breadcrumbJsonLd(Astro.site, [
+    { name: 'Home', path: '/' },
+    { name: 'Guides', path: '/guides' },
+  ]),
+];
+---
+
+<Layout
+  title={`Financial Guides & 2026 Reference Tables | ${SITE_NAME}`}
+  description="Data-backed U.S. personal finance guides covering 2026 tax brackets, 401(k)/IRA limits, no-income-tax states, mortgage terms, and debt payoff strategies."
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Guides</span>
+  </nav>
+
+  <section class="hub-hero">
+    <h1>Financial Guides</h1>
+    <p class="lead" style="margin-bottom:0">
+      Concise, formula-backed reference guides and side-by-side comparisons powered by the same 2026 IRS, SSA, and state datasets behind every {SITE_NAME} calculator.
+    </p>
+  </section>
+
+  <ul class="guide-grid">
+    {GUIDES.map((g) => (
+      <li>
+        <a class="guide-card" href={`/guides/${g.slug}`}>
+          <span class="guide-card-cat">{g.category}</span>
+          <span class="guide-card-title">{g.title}</span>
+          <span class="guide-card-desc">{g.description}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <Disclaimer />
+</Layout>

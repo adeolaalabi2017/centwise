@@ -1,0 +1,21 @@
+{
+  "year": 2026,
+  "source": "IRS Rev. Proc. 2025-32 & Form 706 Table A (Unified Rate Schedule)",
+  "asOf": "2026",
+  "basicExclusionAmount": 15000000,
+  "annualGiftExclusion": 19000,
+  "unifiedRateSchedule": [
+    { "max": 10000, "rate": 0.18 },
+    { "max": 20000, "rate": 0.20 },
+    { "max": 40000, "rate": 0.22 },
+    { "max": 60000, "rate": 0.24 },
+    { "max": 80000, "rate": 0.26 },
+    { "max": 100000, "rate": 0.28 },
+    { "max": 150000, "rate": 0.30 },
+    { "max": 250000, "rate": 0.32 },
+    { "max": 500000, "rate": 0.34 },
+    { "max": 750000, "rate": 0.37 },
+    { "max": 1000000, "rate": 0.39 },
+    { "max": null, "rate": 0.40 }
+  ]
+}

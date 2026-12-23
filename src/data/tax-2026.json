@@ -1,0 +1,50 @@
+{
+  "year": 2026,
+  "source": "IRS Rev. Proc. 2025-32 (https://www.irs.gov/pub/irs-drop/rp-25-32.pdf)",
+  "asOf": "2026",
+  "standardDeduction": {
+    "single": 16100,
+    "mfj": 32200,
+    "mfs": 16100,
+    "hoh": 24150
+  },
+  "childTaxCredit": 2200,
+  "brackets": {
+    "single": [
+      { "max": 12400, "rate": 0.10 },
+      { "max": 50400, "rate": 0.12 },
+      { "max": 105700, "rate": 0.22 },
+      { "max": 201775, "rate": 0.24 },
+      { "max": 256225, "rate": 0.32 },
+      { "max": 640600, "rate": 0.35 },
+      { "max": null, "rate": 0.37 }
+    ],
+    "mfj": [
+      { "max": 24800, "rate": 0.10 },
+      { "max": 100800, "rate": 0.12 },
+      { "max": 211400, "rate": 0.22 },
+      { "max": 403550, "rate": 0.24 },
+      { "max": 512450, "rate": 0.32 },
+      { "max": 768700, "rate": 0.35 },
+      { "max": null, "rate": 0.37 }
+    ],
+    "mfs": [
+      { "max": 12400, "rate": 0.10 },
+      { "max": 50400, "rate": 0.12 },
+      { "max": 105700, "rate": 0.22 },
+      { "max": 201775, "rate": 0.24 },
+      { "max": 256225, "rate": 0.32 },
+      { "max": 384350, "rate": 0.35 },
+      { "max": null, "rate": 0.37 }
+    ],
+    "hoh": [
+      { "max": 17700, "rate": 0.10 },
+      { "max": 67450, "rate": 0.12 },
+      { "max": 105700, "rate": 0.22 },
+      { "max": 201750, "rate": 0.24 },
+      { "max": 256200, "rate": 0.32 },
+      { "max": 640600, "rate": 0.35 },
+      { "max": null, "rate": 0.37 }
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import { CalculatorLoader } from '../components/CalculatorLoader';
+import { CALCULATORS, CATEGORIES, getRelatedCalculators, type CalculatorMeta } from '../calculators/registry';
+import { SITE_NAME, SITE_URL } from '../config/site';
+import { breadcrumbJsonLd, getScenariosForCalculator } from '../lib/pseo';
+
+export function getStaticPaths() {
+  return CALCULATORS.map((calc) => ({
+    params: { slug: calc.slug },
+    props: { calc },
+  }));
+}
+
+interface Props {
+  calc: CalculatorMeta;
+}
+
+const { calc } = Astro.props;
+const categoryLabel = CATEGORIES.find((c) => c.id === calc.category)?.label ?? 'Financial';
+const related = getRelatedCalculators(calc.slug, 6);
+const scenarios = getScenariosForCalculator(calc.slug);
+
+const cleanSite = (Astro.site?.href ?? SITE_URL).replace(/\/$/, '');
+const embedSnippet = `<iframe src="${cleanSite}/embed/${calc.slug}" width="100%" height="720" style="border:1px solid #e4e4e7;border-radius:16px;" loading="lazy" title="${calc.title}"></iframe>\n<p style="font-size:13px;margin:6px 0 0;">Powered by <a href="${cleanSite}/${calc.slug}" target="_blank" rel="noopener">${SITE_NAME} ${calc.title}</a></p>`;
+
+const appJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: calc.title,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any',
+  description: calc.description,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: categoryLabel, path: `/category/${calc.category}` },
+  { name: calc.title, path: `/${calc.slug}` },
+]);
+---
+
+<Layout
+  title={`${calc.title} | ${SITE_NAME}`}
+  description={calc.description}
+  jsonLd={[appJsonLd, bcJsonLd]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href={`/category/${calc.category}`}>{categoryLabel}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{calc.title}</span>
+  </nav>
+  <h1>{calc.title}</h1>
+  <p class="lead">{calc.description}</p>
+
+  <CalculatorLoader client:load slug={calc.slug} />
+
+  <section class="formula-note">
+    <h2>How it works</h2>
+    <p>{calc.note}</p>
+  </section>
+
+  <details class="embed-details">
+    <summary>Embed this calculator on your website (free)</summary>
+    <p class="field-help" style="margin-top:8px">
+      Copy and paste this snippet into any blog post, WordPress page, or client portal. See all options on the <a href="/embed">Embed Widgets</a> page.
+    </p>
+    <textarea id="inline-embed-code" readonly rows={4} aria-label="Embed HTML snippet">{embedSnippet}</textarea>
+    <button type="button" class="btn btn-primary" id="copy-embed-btn" style="margin-top:8px">
+      Copy embed code
+    </button>
+  </details>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('copy-embed-btn');
+      var ta = document.getElementById('inline-embed-code');
+      if (btn && ta) {
+        btn.addEventListener('click', function () {
+          navigator.clipboard.writeText(ta.value).then(function () {
+            btn.textContent = 'Snippet copied!';
+            setTimeout(function () { btn.textContent = 'Copy embed code'; }, 1800);
+          }).catch(function () {});
+        });
+      }
+    })();
+  </script>
+
+  {scenarios.length > 0 && (
+    <section class="related-section">
+      <h2>Popular {calc.title.replace(' Calculator', '')} scenarios</h2>
+      <ul class="scenario-links">
+        {scenarios.map((sc) => (
+          <li>
+            <a href={sc.href}>{sc.label}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <Disclaimer />
+
+  {related.length > 0 && (
+    <section class="related-section">
+      <h2>Related {categoryLabel} calculators</h2>
+      <ul class="related-links">
+        {related.map((r) => (
+          <li>
+            <a href={`/${r.slug}`}>{r.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Layout>

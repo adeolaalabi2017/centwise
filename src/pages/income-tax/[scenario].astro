@@ -1,0 +1,162 @@
+---
+import { SITE_NAME } from '../../config/site';
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { calculateTax2026 } from '../../lib/finance/tax/engine';
+import { formatCurrency, formatPercent } from '../../lib/format';
+import { TAX_INCOMES, breadcrumbJsonLd, faqJsonLd, formatShortDollar } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  return TAX_INCOMES.map((income) => ({
+    params: { scenario: `${income}-single-2026` },
+    props: { income },
+  }));
+}
+
+interface Props {
+  income: number;
+}
+
+const { income } = Astro.props;
+const single = calculateTax2026({ grossIncome: income, filingStatus: 'single' })!;
+const mfj = calculateTax2026({ grossIncome: income, filingStatus: 'mfj' })!;
+const shortInc = formatShortDollar(income);
+const fullInc = formatCurrency(income, true);
+
+const faqs = [
+  {
+    question: `How much federal income tax do you pay on ${fullInc} in 2026?`,
+    answer: `Filing Single with the $16,100 standard deduction, taxable income is ${formatCurrency(single.taxableIncome)}, resulting in ${formatCurrency(single.federalTax)} of 2026 federal income tax (${formatPercent(single.effectiveFederalRate, 2)} effective rate, ${formatPercent(single.marginalRate, 0)} marginal bracket).`,
+  },
+  {
+    question: `What is the take-home pay on ${fullInc} after federal tax and FICA?`,
+    answer: `After ${formatCurrency(single.federalTax)} federal income tax and ${formatCurrency(single.ficaTax)} FICA (Social Security + Medicare), a Single filer keeps ${formatCurrency(single.netIncome)} per year (${formatCurrency(single.netIncome / 12)}/month) before any state tax.`,
+  },
+  {
+    question: `How does Married Filing Jointly compare on ${fullInc}?`,
+    answer: `Filing Married Jointly with the $32,200 standard deduction yields ${formatCurrency(mfj.federalTax)} in 2026 federal income tax—a difference of ${formatCurrency(Math.abs(single.federalTax - mfj.federalTax))} compared to filing Single.`,
+  },
+];
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Tax and Salary', path: '/category/tax-salary' },
+  { name: 'Income Tax Calculator', path: '/income-tax' },
+  { name: `${shortInc} tax (2026)`, path: `/income-tax/${income}-single-2026` },
+]);
+const siblings = TAX_INCOMES.filter((i) => i !== income);
+---
+
+<Layout
+  title={`2026 Federal Income Tax on ${fullInc} | ${SITE_NAME}`}
+  description={`Exact 2026 IRS tax bracket breakdown, FICA taxes, and estimated take-home pay on a ${fullInc} salary for Single and Married Filing Jointly.`}
+  jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/category/tax-salary">Tax &amp; Salary</a>
+    <span aria-hidden="true">/</span>
+    <a href="/income-tax">Income Tax Calculator</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{shortInc} (2026)</span>
+  </nav>
+
+  <h1>2026 Federal Income Tax on {fullInc}</h1>
+  <p class="lead">
+    Exact 2026 IRS Rev. Proc. 2025-32 federal income tax calculation, FICA payroll taxes, and marginal bracket breakdown using standard deductions.
+  </p>
+
+  <div class="primary-result" style="max-width:680px">
+    <div class="primary-label">2026 federal income tax (Single)</div>
+    <div class="primary-value">{formatCurrency(single.federalTax)}</div>
+    <div class="primary-sub">
+      Effective rate: {formatPercent(single.effectiveFederalRate, 2)} · Marginal bracket: {formatPercent(single.marginalRate, 0)} · Net after fed &amp; FICA: {formatCurrency(single.netIncome)}
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href={`/income-tax?grossIncome=${income}&filingStatus=single`}>
+      Add state tax, 401(k) &amp; credits
+    </a>
+    <a class="btn" href={`/take-home-paycheck?annualSalary=${income}`}>
+      See per-paycheck breakdown
+    </a>
+  </div>
+
+  <section class="pseo-section">
+    <div class="table-block">
+      <div class="chart-title">2026 Single vs Married Filing Jointly summary</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Single</th>
+              <th>Married Filing Jointly</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Standard deduction</td><td>{formatCurrency(single.deductionUsed)}</td><td>{formatCurrency(mfj.deductionUsed)}</td></tr>
+            <tr><td>Taxable income</td><td>{formatCurrency(single.taxableIncome)}</td><td>{formatCurrency(mfj.taxableIncome)}</td></tr>
+            <tr><td>Federal income tax</td><td>{formatCurrency(single.federalTax)}</td><td>{formatCurrency(mfj.federalTax)}</td></tr>
+            <tr><td>FICA (SS + Medicare)</td><td>{formatCurrency(single.ficaTax)}</td><td>{formatCurrency(mfj.ficaTax)}</td></tr>
+            <tr><td>Effective total rate</td><td>{formatPercent(single.effectiveTotalRate, 2)}</td><td>{formatPercent(mfj.effectiveTotalRate, 2)}</td></tr>
+            <tr><td><strong>Net annual income</strong></td><td><strong>{formatCurrency(single.netIncome)}</strong></td><td><strong>{formatCurrency(mfj.netIncome)}</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pseo-section">
+    <div class="table-block">
+      <div class="chart-title">2026 Single bracket breakdown ({fullInc} gross)</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rate</th>
+              <th>Bracket range</th>
+              <th>Taxable in bracket</th>
+              <th>Tax</th>
+            </tr>
+          </thead>
+          <tbody>
+            {single.lines.map((l) => (
+              <tr>
+                <td><strong>{formatPercent(l.rate, 0)}</strong></td>
+                <td>{formatCurrency(l.lower, true)} – {l.upper === null ? '+' : formatCurrency(l.upper, true)}</td>
+                <td>{formatCurrency(l.taxableInBracket)}</td>
+                <td>{formatCurrency(l.tax)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pseo-section">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.question}</h3>
+          <p>{f.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="related-section">
+    <h2>Other 2026 income tax scenarios</h2>
+    <ul class="scenario-links">
+      {siblings.map((inc) => (
+        <li><a href={`/income-tax/${inc}-single-2026`}>{formatShortDollar(inc)} tax</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <Disclaimer />
+</Layout>

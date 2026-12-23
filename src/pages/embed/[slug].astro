@@ -1,0 +1,25 @@
+---
+import EmbedLayout from '../../layouts/EmbedLayout.astro';
+import { CalculatorLoader } from '../../components/CalculatorLoader';
+import { CALCULATORS, type CalculatorMeta } from '../../calculators/registry';
+import { SITE_NAME, SITE_URL } from '../../config/site';
+
+export function getStaticPaths() {
+  return CALCULATORS.map((calc) => ({
+    params: { slug: calc.slug },
+    props: { calc },
+  }));
+}
+
+interface Props {
+  calc: CalculatorMeta;
+}
+
+const { calc } = Astro.props;
+const base = Astro.site ?? new URL(SITE_URL);
+const fullUrl = new URL(`/${calc.slug}`, base).href;
+---
+
+<EmbedLayout title={`${calc.title} | ${SITE_NAME} Widget`} fullUrl={fullUrl} calcTitle={calc.title}>
+  <CalculatorLoader client:load slug={calc.slug} />
+</EmbedLayout>

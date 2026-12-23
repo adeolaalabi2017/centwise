@@ -1,0 +1,122 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import { HubSearch } from '../components/HubSearch';
+import { GlossaryExplorer } from '../components/GlossaryExplorer';
+import { CALCULATORS, CATEGORIES } from '../calculators/registry';
+import { SITE_DESCRIPTION, SITE_NAME } from '../config/site';
+import { GLOSSARY_TERMS } from '../data/glossary';
+import { GUIDES } from '../data/guides';
+
+const searchItems = CALCULATORS.map((c) => ({
+  slug: c.slug,
+  title: c.title,
+  category: CATEGORIES.find((cat) => cat.id === c.category)?.label ?? c.category,
+  description: c.description,
+  keywords: c.keywords,
+}));
+
+const calcLabels = Object.fromEntries(CALCULATORS.map((c) => [c.slug, c.title]));
+const topCats = CATEGORIES.slice(0, 3);
+const bottomCats = CATEGORIES.slice(3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+};
+---
+
+<Layout
+  title={`${SITE_NAME} — 71 Free U.S. Financial Calculators`}
+  description={SITE_DESCRIPTION}
+  jsonLd={jsonLd}
+>
+  <section class="hub-hero">
+    <h1>{CALCULATORS.length} U.S. financial calculators</h1>
+    <p class="lead">
+      Live estimates for mortgages, loans, investing, retirement, and 2026 federal taxes. Everything runs locally and saves in the URL.
+    </p>
+    <HubSearch client:load items={searchItems} />
+    <nav class="hub-cat-nav" aria-label="Calculator categories">
+      {CATEGORIES.map((cat) => (
+        <a href={`#${cat.id}`}>{cat.label.replace(' and ', ' & ')}</a>
+      ))}
+    </nav>
+  </section>
+
+  <div id="all-calculators">
+    {topCats.map((cat) => {
+      const items = CALCULATORS.filter((c) => c.category === cat.id);
+      return (
+        <section class="category-section" id={cat.id}>
+          <h2><a href={`/category/${cat.id}`} style="color:inherit">{cat.label} ({items.length})</a></h2>
+          <ul class="calc-grid">
+            {items.map((c) => (
+              <li>
+                <a class="calc-link" href={`/${c.slug}`}>
+                  <span class="calc-link-title">{c.title}</span>
+                  <span class="calc-link-desc">{c.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+
+    <section class="glossary-section" id="glossary">
+      <div class="glossary-section-head">
+        <div>
+          <h2>Finance Glossary</h2>
+          <p class="lead" style="margin-bottom:0">Click any term for a pop-up definition, formula, example, and matching calculator.</p>
+        </div>
+        <a class="btn btn-primary" href="/glossary">Browse all {GLOSSARY_TERMS.length} terms</a>
+      </div>
+      <GlossaryExplorer client:load terms={GLOSSARY_TERMS} calcLabels={calcLabels} mode="preview" />
+    </section>
+
+    {bottomCats.map((cat) => {
+      const items = CALCULATORS.filter((c) => c.category === cat.id);
+      return (
+        <section class="category-section" id={cat.id}>
+          <h2><a href={`/category/${cat.id}`} style="color:inherit">{cat.label} ({items.length})</a></h2>
+          <ul class="calc-grid">
+            {items.map((c) => (
+              <li>
+                <a class="calc-link" href={`/${c.slug}`}>
+                  <span class="calc-link-title">{c.title}</span>
+                  <span class="calc-link-desc">{c.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+
+  <section class="related-section">
+    <div class="glossary-section-head">
+      <div>
+        <h2>2026 Guides &amp; Reference Tables</h2>
+        <p class="lead" style="margin-bottom:0">Data-backed explainers linked to official IRS, SSA, and state figures.</p>
+      </div>
+      <a class="btn" href="/guides">View all {GUIDES.length} guides</a>
+    </div>
+    <ul class="guide-grid">
+      {GUIDES.slice(0, 3).map((g) => (
+        <li>
+          <a class="guide-card" href={`/guides/${g.slug}`}>
+            <span class="guide-card-cat">{g.category}</span>
+            <span class="guide-card-title">{g.title}</span>
+            <span class="guide-card-desc">{g.description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Disclaimer />
+</Layout>

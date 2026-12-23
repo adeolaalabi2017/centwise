@@ -1,0 +1,78 @@
+# Progress Checklist (71 Calculators)
+
+## Wave 1 — Loans & TVM (29)
+- [x] loan
+- [x] payment
+- [x] repayment
+- [x] amortization
+- [x] mortgage
+- [x] mortgage-payoff
+- [x] auto-loan
+- [x] personal-loan
+- [x] business-loan
+- [x] boat-loan
+- [x] student-loan
+- [x] apr
+- [x] fha-loan
+- [x] va-mortgage
+- [x] heloc
+- [x] home-equity-loan
+- [x] finance
+- [x] present-value
+- [x] future-value
+- [x] interest-rate
+- [x] interest
+- [x] simple-interest
+- [x] compound-interest
+- [x] savings
+- [x] cd
+- [x] investment
+- [x] lease
+- [x] auto-lease
+- [x] cash-back-or-low-interest
+
+## Wave 2 — Retirement, Debt, Investing & Real Estate (27)
+- [x] retirement
+- [x] 401k
+- [x] ira
+- [x] roth-ira
+- [x] pension
+- [x] annuity
+- [x] annuity-payout
+- [x] rmd
+- [x] social-security
+- [x] average-return
+- [x] roi
+- [x] payback-period
+- [x] irr
+- [x] bond
+- [x] mutual-fund
+- [x] credit-card
+- [x] credit-card-payoff
+- [x] debt-payoff
+- [x] debt-consolidation
+- [x] house-affordability
+- [x] debt-to-income
+- [x] down-payment
+- [x] rent
+- [x] rent-vs-buy
+- [x] refinance
+- [x] rental-property
+- [x] real-estate
+
+## Wave 3 — Tax, Salary, Inflation, Currency & Everyday Business (15)
+- [x] income-tax
+- [x] take-home-paycheck
+- [x] salary
+- [x] marriage-tax
+- [x] estate-tax
+- [x] inflation
+- [x] currency
+- [x] sales-tax
+- [x] vat
+- [x] commission
+- [x] discount
+- [x] margin
+- [x] depreciation
+- [x] budget
+- [x] college-cost

@@ -1,0 +1,200 @@
+---
+import { SITE_NAME } from '../../config/site';
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import stateData from '../../data/state-taxes-2026.json';
+import { calculateTax2026 } from '../../lib/finance/tax/engine';
+import { formatCurrency, formatPercent } from '../../lib/format';
+import { breadcrumbJsonLd, faqJsonLd } from '../../lib/pseo';
+
+export interface StateTaxMeta {
+  code: string;
+  slug: string;
+  name: string;
+  type: 'none' | 'flat' | 'graduated';
+  topRate: number;
+  estRate: number;
+  note: string;
+}
+
+export function getStaticPaths() {
+  return (stateData.states as StateTaxMeta[]).map((state) => ({
+    params: { state: state.slug },
+    props: { state },
+  }));
+}
+
+interface Props {
+  state: StateTaxMeta;
+}
+
+const { state } = Astro.props;
+const allStates = stateData.states as StateTaxMeta[];
+const estRatePct = Number((state.estRate * 100).toFixed(2));
+const typeLabel =
+  state.type === 'none'
+    ? 'No state wage tax'
+    : state.type === 'flat'
+      ? `Flat tax (${formatPercent(state.topRate, 2)})`
+      : `Graduated (up to ${formatPercent(state.topRate, 2)})`;
+
+const salaries = [50000, 75000, 100000, 150000, 200000];
+const rows = salaries.map((gross) => {
+  const t = calculateTax2026({ grossIncome: gross, filingStatus: 'single', stateTaxRate: state.estRate })!;
+  return {
+    gross,
+    federal: t.federalTax,
+    fica: t.ficaTax,
+    stateTax: t.stateTax,
+    netAnnual: t.netIncome,
+    netBiweekly: t.netIncome / 26,
+    effectiveTotal: t.effectiveTotalRate,
+  };
+});
+
+const sample75 = rows[1];
+
+const faqs = [
+  {
+    question: `Does ${state.name} have a state income tax in 2026?`,
+    answer:
+      state.type === 'none'
+        ? `No. ${state.name} levies no broad-based state individual income tax on wages in 2026. ${state.note}`
+        : state.type === 'flat'
+          ? `Yes. ${state.name} uses a flat individual income tax rate of ${formatPercent(state.topRate, 2)} in 2026. ${state.note}`
+          : `Yes. ${state.name} uses graduated income tax brackets with a top marginal rate of ${formatPercent(state.topRate, 2)} in 2026. ${state.note}`,
+  },
+  {
+    question: `What is the take-home pay on a $75,000 salary in ${state.name} (2026)?`,
+    answer: `For a Single filer earning $75,000 in ${state.name} with the 2026 federal standard deduction ($16,100), estimated take-home pay is ${formatCurrency(sample75.netAnnual)} per year (${formatCurrency(sample75.netBiweekly)} biweekly) after ${formatCurrency(sample75.federal)} federal tax, ${formatCurrency(sample75.fica)} FICA, and ${formatCurrency(sample75.stateTax)} estimated state tax.`,
+  },
+  {
+    question: `What is the effective tax rate for ${state.name} in these estimates?`,
+    answer:
+      state.type === 'none'
+        ? `The state income tax rate used is 0.00%, so only federal income tax and FICA (Social Security + Medicare) apply to wages.`
+        : state.type === 'flat'
+          ? `These estimates apply ${state.name}'s ${formatPercent(state.estRate, 2)} flat state rate directly. You can adjust the state tax rate in the interactive calculator for local taxes or deductions.`
+          : `Because ${state.name} has graduated brackets up to ${formatPercent(state.topRate, 2)}, these estimates use a representative middle-income effective rate of ${formatPercent(state.estRate, 2)}. Customize the rate in the paycheck calculator for your exact bracket or local tax.`,
+  },
+];
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Tax and Salary', path: '/category/tax-salary' },
+  { name: 'Take-Home Paycheck Calculator', path: '/take-home-paycheck' },
+  { name: state.name, path: `/take-home-paycheck/${state.slug}` },
+]);
+---
+
+<Layout
+  title={`${state.name} Take-Home Paycheck Calculator (2026 Taxes) | ${SITE_NAME}`}
+  description={`Estimate 2026 take-home pay in ${state.name} (${typeLabel}). Compare federal, FICA, and state taxes across $50k to $200k salaries.`}
+  jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/category/tax-salary">Tax &amp; Salary</a>
+    <span aria-hidden="true">/</span>
+    <a href="/take-home-paycheck">Take-Home Paycheck</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{state.name}</span>
+  </nav>
+
+  <h1>{state.name} Take-Home Paycheck (2026)</h1>
+  <p class="lead">{state.note}</p>
+
+  <div class="primary-result" style="max-width:680px">
+    <div class="primary-label">$75,000 salary in {state.name} — biweekly take-home (Single)</div>
+    <div class="primary-value">{formatCurrency(sample75.netBiweekly)} / check</div>
+    <div class="primary-sub">
+      Annual net: {formatCurrency(sample75.netAnnual)} · Total effective rate: {formatPercent(sample75.effectiveTotal, 1)}
+    </div>
+  </div>
+
+  <div class="metrics-grid" style="max-width:880px;margin-top:20px">
+    <div>
+      <div class="metric-label">State tax structure</div>
+      <div class="metric-value">{typeLabel}</div>
+    </div>
+    <div>
+      <div class="metric-label">Top marginal rate</div>
+      <div class="metric-value">{formatPercent(state.topRate, 2)}</div>
+    </div>
+    <div>
+      <div class="metric-label">Est. state tax on $75k</div>
+      <div class="metric-value">{formatCurrency(sample75.stateTax)}</div>
+    </div>
+    <div>
+      <div class="metric-label">Federal + FICA on $75k</div>
+      <div class="metric-value">{formatCurrency(sample75.federal + sample75.fica)}</div>
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href={`/take-home-paycheck?annualSalary=75000&stateRate=${estRatePct}`}>
+      Customize {state.name} paycheck
+    </a>
+    <a class="btn" href={`/income-tax?grossIncome=75000&stateRate=${estRatePct}`}>
+      Open 2026 Income Tax Calculator
+    </a>
+  </div>
+
+  <section class="pseo-section">
+    <div class="table-block">
+      <div class="chart-title">Estimated 2026 take-home pay in {state.name} (Single filer)</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Gross salary</th>
+              <th>Federal tax</th>
+              <th>FICA</th>
+              <th>Est. state tax</th>
+              <th>Annual net</th>
+              <th>Biweekly net</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td><strong>{formatCurrency(r.gross, true)}</strong></td>
+                <td>{formatCurrency(r.federal)}</td>
+                <td>{formatCurrency(r.fica)}</td>
+                <td>{formatCurrency(r.stateTax)}</td>
+                <td>{formatCurrency(r.netAnnual)}</td>
+                <td>{formatCurrency(r.netBiweekly)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pseo-section">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.question}</h3>
+          <p>{f.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="related-section">
+    <h2>Compare all 50 states (2026 take-home pay)</h2>
+    <ul class="scenario-links">
+      {allStates.map((st) => (
+        <li>
+          <a href={`/take-home-paycheck/${st.slug}`}>{st.name}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Disclaimer />
+</Layout>

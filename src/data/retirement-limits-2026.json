@@ -1,0 +1,14 @@
+{
+  "year": 2026,
+  "source": "IRS 2026 Retirement Plan Limits Notice (https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions)",
+  "asOf": "2026",
+  "k401": {
+    "electiveDeferral": 24500,
+    "catchUp50Plus": 8000,
+    "superCatchUp60To63": 11250
+  },
+  "ira": {
+    "contribution": 7500,
+    "catchUp50Plus": 1100
+  }
+}

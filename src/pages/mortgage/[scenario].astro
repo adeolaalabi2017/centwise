@@ -1,0 +1,173 @@
+---
+import { SITE_NAME } from '../../config/site';
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { schedule } from '../../lib/finance/amortize';
+import { formatCurrency } from '../../lib/format';
+import { MORTGAGE_AMOUNTS, breadcrumbJsonLd, faqJsonLd, formatShortDollar } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  return MORTGAGE_AMOUNTS.map((amount) => ({
+    params: { scenario: `${amount}-mortgage-payment` },
+    props: { amount },
+  }));
+}
+
+interface Props {
+  amount: number;
+}
+
+const { amount } = Astro.props;
+const rates = [0.055, 0.06, 0.065, 0.07, 0.075];
+const rows = rates.map((r) => {
+  const s30 = schedule({ principal: amount, annualRate: r, months: 360 })!;
+  const s15 = schedule({ principal: amount, annualRate: r, months: 180 })!;
+  return {
+    ratePct: `${(r * 100).toFixed(1)}%`,
+    p30: s30.monthlyPayment,
+    i30: s30.totalInterest,
+    p15: s15.monthlyPayment,
+    i15: s15.totalInterest,
+  };
+});
+
+const base30 = rows[2]; // 6.5%
+const base15 = rows[1]; // 6.0%
+const incomeNeeded30 = (base30.p30 / 0.28) * 12;
+const priceAt20Down = Math.round(amount / 0.8);
+const downAt20 = priceAt20Down - amount;
+const shortAmt = formatShortDollar(amount);
+const fullAmt = formatCurrency(amount, true);
+
+const faqs = [
+  {
+    question: `What is the monthly payment on a ${fullAmt} mortgage at 6.5%?`,
+    answer: `For a 30-year fixed-rate mortgage of ${fullAmt} at 6.5%, the monthly principal and interest payment is ${formatCurrency(base30.p30)}. Over 30 years, total interest paid equals ${formatCurrency(base30.i30)} (excluding taxes, insurance, and HOA fees).`,
+  },
+  {
+    question: `How much do I need to make to afford a ${fullAmt} mortgage?`,
+    answer: `Under the standard 28% front-end rule, principal and interest alone of ${formatCurrency(base30.p30)}/month at 6.5% requires roughly ${formatCurrency(incomeNeeded30, true)} in annual gross income before accounting for property tax, insurance, or existing debts.`,
+  },
+  {
+    question: `How much does a 15-year term save on a ${fullAmt} mortgage?`,
+    answer: `At 6.0%, a 15-year payment of ${formatCurrency(base15.p15)}/month costs ${formatCurrency(base15.i15)} in total interest—saving ${formatCurrency(base30.i30 - base15.i15)} compared to a 30-year loan at 6.5%.`,
+  },
+];
+
+const pagePath = `/mortgage/${amount}-mortgage-payment`;
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Mortgage and Real Estate', path: '/category/mortgage-real-estate' },
+  { name: 'Mortgage Calculator', path: '/mortgage' },
+  { name: `${shortAmt} Mortgage Payment`, path: pagePath },
+]);
+const siblings = MORTGAGE_AMOUNTS.filter((a) => a !== amount);
+---
+
+<Layout
+  title={`${fullAmt} Mortgage Payment (15-Yr & 30-Yr Rates) | ${SITE_NAME}`}
+  description={`Monthly principal and interest payments for a ${fullAmt} mortgage across 5.5% to 7.5% interest rates for both 15-year and 30-year fixed terms.`}
+  jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/category/mortgage-real-estate">Mortgage &amp; Real Estate</a>
+    <span aria-hidden="true">/</span>
+    <a href="/mortgage">Mortgage Calculator</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{shortAmt} payment</span>
+  </nav>
+
+  <h1>{fullAmt} Mortgage Payment</h1>
+  <p class="lead">
+    Monthly principal and interest breakdown for a {fullAmt} fixed-rate loan across common interest rates and terms, before property taxes, homeowners insurance, or HOA dues.
+  </p>
+
+  <div class="primary-result" style="max-width:680px">
+    <div class="primary-label">30-year fixed at 6.5% (P&amp;I)</div>
+    <div class="primary-value">{formatCurrency(base30.p30)} / mo</div>
+    <div class="primary-sub">
+      15-year at 6.0%: {formatCurrency(base15.p15)} / mo · Total 30-yr interest: {formatCurrency(base30.i30)}
+    </div>
+  </div>
+
+  <div class="metrics-grid" style="max-width:860px;margin-top:20px">
+    <div>
+      <div class="metric-label">Loan amount</div>
+      <div class="metric-value">{fullAmt}</div>
+    </div>
+    <div>
+      <div class="metric-label">Home price (20% down)</div>
+      <div class="metric-value">{formatCurrency(priceAt20Down, true)}</div>
+    </div>
+    <div>
+      <div class="metric-label">Est. gross income (28% rule)</div>
+      <div class="metric-value">{formatCurrency(incomeNeeded30, true)}/yr</div>
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href={`/mortgage?price=${priceAt20Down}&down=${downAt20}&rate=6.5&years=30`}>
+      Customize {shortAmt} mortgage with taxes &amp; PMI
+    </a>
+    <a class="btn" href={`/amortization?amount=${amount}&rate=6.5&years=30`}>
+      Full amortization schedule
+    </a>
+  </div>
+
+  <section class="pseo-section">
+    <div class="table-block">
+      <div class="chart-title">Monthly payment &amp; total interest by rate ({fullAmt} loan)</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rate</th>
+              <th>30-yr P&amp;I</th>
+              <th>30-yr total interest</th>
+              <th>15-yr P&amp;I</th>
+              <th>15-yr total interest</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td><strong>{r.ratePct}</strong></td>
+                <td>{formatCurrency(r.p30)}</td>
+                <td>{formatCurrency(r.i30)}</td>
+                <td>{formatCurrency(r.p15)}</td>
+                <td>{formatCurrency(r.i15)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pseo-section">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.question}</h3>
+          <p>{f.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="related-section">
+    <h2>Compare other mortgage amounts</h2>
+    <ul class="scenario-links">
+      {siblings.map((amt) => (
+        <li>
+          <a href={`/mortgage/${amt}-mortgage-payment`}>{formatShortDollar(amt)} mortgage</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Disclaimer />
+</Layout>

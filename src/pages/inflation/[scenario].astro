@@ -1,0 +1,142 @@
+---
+import { SITE_NAME } from '../../config/site';
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { inflationHistorical } from '../../lib/finance/misc';
+import { formatCurrency, formatPercent } from '../../lib/format';
+import { INFLATION_YEARS, breadcrumbJsonLd, faqJsonLd } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  return INFLATION_YEARS.map((year) => ({
+    params: { scenario: `100-dollars-in-${year}-to-2026` },
+    props: { year },
+  }));
+}
+
+interface Props {
+  year: number;
+}
+
+const { year } = Astro.props;
+const base100 = inflationHistorical(100, year, 2026)!;
+const amounts = [1, 10, 100, 1000, 10000, 100000].map((amt) => ({
+  amt,
+  adjusted: inflationHistorical(amt, year, 2026)!.adjustedAmount,
+}));
+
+const faqs = [
+  {
+    question: `How much is $100 in ${year} worth in 2026?`,
+    answer: `$100 in ${year} has the same purchasing power as ${formatCurrency(base100.adjustedAmount)} in 2026, based on U.S. CPI-U annual averages (2026 uses the YTD Jan–Nov average).`,
+  },
+  {
+    question: `What was the cumulative inflation rate from ${year} to 2026?`,
+    answer: `Cumulative U.S. inflation from ${year} to 2026 was ${formatPercent(base100.totalInflation, 1)}, averaging ${formatPercent(base100.avgAnnualRate, 2)} per year.`,
+  },
+  {
+    question: `How is historical inflation calculated here?`,
+    answer: `The adjusted value multiplies the original amount by the ratio of 2026 CPI-U (${base100.toCpi.toFixed(3)}) to ${year} CPI-U (${base100.fromCpi.toFixed(3)}).`,
+  },
+];
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Other', path: '/category/other' },
+  { name: 'Inflation Calculator', path: '/inflation' },
+  { name: `$100 in ${year} to 2026`, path: `/inflation/100-dollars-in-${year}-to-2026` },
+]);
+const siblings = INFLATION_YEARS.filter((y) => y !== year);
+---
+
+<Layout
+  title={`$100 in ${year} Is Worth ${formatCurrency(base100.adjustedAmount)} in 2026 | ${SITE_NAME}`}
+  description={`Calculate U.S. inflation from ${year} to 2026 using CPI-U data. Cumulative inflation is ${formatPercent(base100.totalInflation, 1)} (${formatPercent(base100.avgAnnualRate, 2)}/year average).`}
+  jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/category/other">Other</a>
+    <span aria-hidden="true">/</span>
+    <a href="/inflation">Inflation Calculator</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{year} → 2026</span>
+  </nav>
+
+  <h1>$100 in {year} → 2026 Dollars</h1>
+  <p class="lead">
+    Historical U.S. purchasing-power comparison using BLS-derived CPI-U annual averages (1982–84 = 100; 2026 reflects the Jan–Nov YTD average).
+  </p>
+
+  <div class="primary-result" style="max-width:680px">
+    <div class="primary-label">$100 in {year} equals (in 2026)</div>
+    <div class="primary-value">{formatCurrency(base100.adjustedAmount)}</div>
+    <div class="primary-sub">
+      Cumulative inflation: {formatPercent(base100.totalInflation, 1)} · Avg annual rate: {formatPercent(base100.avgAnnualRate, 2)}
+    </div>
+  </div>
+
+  <div class="metrics-grid" style="max-width:680px;margin-top:20px">
+    <div>
+      <div class="metric-label">CPI-U ({year})</div>
+      <div class="metric-value">{base100.fromCpi.toFixed(3)}</div>
+    </div>
+    <div>
+      <div class="metric-label">CPI-U (2026 YTD)</div>
+      <div class="metric-value">{base100.toCpi.toFixed(3)}</div>
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href={`/inflation?mode=historical&amount=100&fromYear=${year}&toYear=2026`}>
+      Calculate any amount or year range
+    </a>
+  </div>
+
+  <section class="pseo-section">
+    <div class="table-block" style="max-width:680px">
+      <div class="chart-title">{year} dollars adjusted to 2026 purchasing power</div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Amount in {year}</th>
+              <th>Equivalent in 2026</th>
+            </tr>
+          </thead>
+          <tbody>
+            {amounts.map((row) => (
+              <tr>
+                <td><strong>{formatCurrency(row.amt, true)}</strong></td>
+                <td>{formatCurrency(row.adjusted)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pseo-section">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.question}</h3>
+          <p>{f.answer}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="related-section">
+    <h2>Compare other historical years</h2>
+    <ul class="scenario-links">
+      {siblings.map((y) => (
+        <li><a href={`/inflation/100-dollars-in-${y}-to-2026`}>$100 in {y} → 2026</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <Disclaimer />
+</Layout>
