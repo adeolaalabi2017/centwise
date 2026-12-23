@@ -1849,3 +1849,12 @@ table.data-table tbody td {
   margin: 0;
   padding-left: 20px;
 }
+
+.header-nav-link.is-active,
+.header-nav-link[aria-current="page"] {
+  color: var(--lime);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
