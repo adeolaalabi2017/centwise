@@ -44,12 +44,18 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
   { name: categoryLabel, path: `/category/${calc.category}` },
   { name: calc.title, path: `/${calc.slug}` },
 ]);
+const CUSTOM_OG: Record<string, string> = {
+  mortgage: '/og/mortgage.svg',
+  'income-tax': '/og/income-tax.svg',
+  '401k': '/og/401k.svg',
+};
 ---
 
 <Layout
   title={`${calc.title} | ${SITE_NAME}`}
   description={calc.description}
   jsonLd={[appJsonLd, bcJsonLd]}
+  ogImage={CUSTOM_OG[calc.slug]}
 >
 
   <h1>{calc.title}</h1>

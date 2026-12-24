@@ -1,0 +1,59 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { SITE_NAME } from '../../config/site';
+import { formatCurrency } from '../../lib/format';
+import { breadcrumbJsonLd, faqJsonLd } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  const scenarios = [
+    { slug: '500-a-month-for-30-years', monthly: 500, years: 30, rate: 0.07 },
+    { slug: 'max-out-for-20-years', monthly: 625, years: 20, rate: 0.07 },
+    { slug: 'max-out-for-30-years', monthly: 625, years: 30, rate: 0.07 },
+    { slug: 'max-out-for-40-years', monthly: 625, years: 40, rate: 0.07 },
+  ];
+  return scenarios.map((s) => ({ params: { scenario: s.slug }, props: s }));
+}
+
+const { monthly, years, rate } = Astro.props;
+const r = rate / 12;
+const n = years * 12;
+const fv = monthly * ((Math.pow(1 + r, n) - 1) / r);
+const contributed = monthly * n;
+const taxFreeGrowth = fv - contributed;
+
+const title = `Roth IRA: ${formatCurrency(monthly)}/mo for ${years} Years | ${SITE_NAME}`;
+const description = `Contributing ${formatCurrency(monthly)}/month to a Roth IRA for ${years} years at 7% grows to ${formatCurrency(fv, true)} tax-free.`;
+const faqs = [
+  {
+    question: `How much tax-free growth does ${formatCurrency(monthly)}/month generate in a Roth IRA over ${years} years?`,
+    answer: `At a 7% average annual return, ${formatCurrency(contributed, true)} in contributions grows to ${formatCurrency(fv, true)}—meaning ${formatCurrency(taxFreeGrowth, true)} in tax-free earnings.`,
+  },
+];
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Roth IRA Calculator', path: '/roth-ira' },
+  { name: `${formatCurrency(monthly)}/mo for ${years} Years`, path: Astro.url.pathname },
+]);
+---
+
+<Layout title={title} description={description} jsonLd={[bcJsonLd, faqJsonLd(faqs)]}>
+  <section class="hub-hero">
+    <h1>Roth IRA: {formatCurrency(monthly)}/month for {years} years</h1>
+    <p class="lead" style="margin-bottom:0">{description}</p>
+  </section>
+
+  <div class="primary-result" style="max-width:680px;margin-bottom:20px">
+    <div class="primary-label">Projected Tax-Free Balance (7% Return)</div>
+    <div class="primary-value">{formatCurrency(fv, true)}</div>
+    <div class="primary-sub">
+      {formatCurrency(contributed, true)} contributed · {formatCurrency(taxFreeGrowth, true)} tax-free growth
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href="/roth-ira">Open Roth IRA Calculator</a>
+  </div>
+
+  <Disclaimer />
+</Layout>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0c241d"/>
+  <rect x="48" y="48" width="1104" height="534" rx="32" fill="#0f2d24" stroke="#88e34b" stroke-width="3"/>
+  <text x="96" y="140" font-family="system-ui, -apple-system, sans-serif" font-size="32" font-weight="800" fill="#88e34b">CENTWISE</text>
+  <text x="96" y="290" font-family="system-ui, -apple-system, sans-serif" font-size="76" font-weight="800" fill="#ffffff">Income Tax Calculator</text>
+  <text x="96" y="370" font-family="system-ui, -apple-system, sans-serif" font-size="34" font-weight="600" fill="rgba(255,255,255,0.78)">2026 U.S. federal brackets, FICA, standard deduction &amp; take-home.</text>
+  <text x="96" y="510" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="700" fill="#88e34b">centwise.cc/income-tax</text>
+</svg>

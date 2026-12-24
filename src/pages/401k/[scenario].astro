@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { SITE_NAME } from '../../config/site';
+import { formatCurrency } from '../../lib/format';
+import { breadcrumbJsonLd, faqJsonLd } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  const scenarios = [
+    { slug: '500-a-month-for-30-years', monthly: 500, years: 30, rate: 0.07 },
+    { slug: '1000-a-month-for-20-years', monthly: 1000, years: 20, rate: 0.07 },
+    { slug: '1000-a-month-for-30-years', monthly: 1000, years: 30, rate: 0.07 },
+    { slug: 'max-contribution-for-25-years', monthly: 2041.67, years: 25, rate: 0.07 },
+    { slug: 'max-contribution-for-30-years', monthly: 2041.67, years: 30, rate: 0.07 },
+  ];
+  return scenarios.map((s) => ({ params: { scenario: s.slug }, props: s }));
+}
+
+const { monthly, years, rate } = Astro.props;
+const r = rate / 12;
+const n = years * 12;
+const fv = monthly * ((Math.pow(1 + r, n) - 1) / r);
+const contributed = monthly * n;
+const growth = fv - contributed;
+
+const title = `401(k) Growth: ${formatCurrency(monthly)}/mo for ${years} Years | ${SITE_NAME}`;
+const description = `Saving ${formatCurrency(monthly)} per month in a 401(k) for ${years} years at 7% annual return grows to about ${formatCurrency(fv, true)}.`;
+const faqs = [
+  {
+    question: `How much is ${formatCurrency(monthly)} a month in a 401(k) after ${years} years?`,
+    answer: `Assuming a 7% average annual return compounded monthly, ${formatCurrency(monthly)}/month grows to approximately ${formatCurrency(fv, true)} (${formatCurrency(contributed, true)} contributed + ${formatCurrency(growth, true)} investment growth).`,
+  },
+];
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: '401(k) Calculator', path: '/401k' },
+  { name: `${formatCurrency(monthly, true)}/mo for ${years} Years`, path: Astro.url.pathname },
+]);
+---
+
+<Layout title={title} description={description} jsonLd={[bcJsonLd, faqJsonLd(faqs)]} ogImage="/og/401k.svg">
+  <section class="hub-hero">
+    <h1>401(k): {formatCurrency(monthly)}/month for {years} years</h1>
+    <p class="lead" style="margin-bottom:0">{description}</p>
+  </section>
+
+  <div class="primary-result" style="max-width:680px;margin-bottom:20px">
+    <div class="primary-label">Projected Balance (7% Annual Return)</div>
+    <div class="primary-value">{formatCurrency(fv, true)}</div>
+    <div class="primary-sub">
+      {formatCurrency(contributed, true)} contributed · {formatCurrency(growth, true)} growth
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href="/401k">Open 401(k) Calculator</a>
+    <a class="btn" href="/retirement">Retirement Calculator</a>
+  </div>
+
+  <Disclaimer />
+</Layout>

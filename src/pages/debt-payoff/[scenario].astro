@@ -1,0 +1,59 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { SITE_NAME } from '../../config/site';
+import { schedule } from '../../lib/finance/amortize';
+import { formatCurrency } from '../../lib/format';
+import { breadcrumbJsonLd, faqJsonLd } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  const scenarios = [
+    { slug: '10000-debt-at-20-percent-3-years', balance: 10000, apr: 0.20, months: 36 },
+    { slug: '15000-debt-at-18-percent-4-years', balance: 15000, apr: 0.18, months: 48 },
+    { slug: '20000-debt-at-22-percent-5-years', balance: 20000, apr: 0.22, months: 60 },
+    { slug: '30000-debt-at-12-percent-5-years', balance: 30000, apr: 0.12, months: 60 },
+  ];
+  return scenarios.map((s) => ({ params: { scenario: s.slug }, props: s }));
+}
+
+const { balance, apr, months } = Astro.props;
+const res = schedule({ principal: balance, annualRate: apr, months })!;
+const aprPct = Math.round(apr * 100);
+const years = Math.round(months / 12);
+
+const title = `Paying Off ${formatCurrency(balance, true)} Debt at ${aprPct}% APR in ${years} Years | ${SITE_NAME}`;
+const description = `To pay off ${formatCurrency(balance, true)} at ${aprPct}% APR in ${years} years (${months} months), pay ${formatCurrency(res.monthlyPayment)}/month (${formatCurrency(res.totalInterest, true)} total interest).`;
+const faqs = [
+  {
+    question: `What monthly payment clears ${formatCurrency(balance, true)} at ${aprPct}% APR in ${years} years?`,
+    answer: `A fixed monthly payment of ${formatCurrency(res.monthlyPayment)} pays off the balance in ${months} months with ${formatCurrency(res.totalInterest, true)} in total interest.`,
+  },
+];
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Debt Payoff Calculator', path: '/debt-payoff' },
+  { name: `${formatCurrency(balance, true)} at ${aprPct}%`, path: Astro.url.pathname },
+]);
+---
+
+<Layout title={title} description={description} jsonLd={[bcJsonLd, faqJsonLd(faqs)]}>
+  <section class="hub-hero">
+    <h1>Pay off {formatCurrency(balance, true)} at {aprPct}% APR in {years} years</h1>
+    <p class="lead" style="margin-bottom:0">{description}</p>
+  </section>
+
+  <div class="primary-result" style="max-width:680px;margin-bottom:20px">
+    <div class="primary-label">Required Monthly Payment</div>
+    <div class="primary-value">{formatCurrency(res.monthlyPayment)}</div>
+    <div class="primary-sub">
+      {formatCurrency(res.totalInterest, true)} total interest · {formatCurrency(res.totalPayment, true)} total paid
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href="/debt-payoff">Open Debt Payoff Calculator</a>
+    <a class="btn" href="/credit-card-payoff">Credit Card Payoff Calculator</a>
+  </div>
+
+  <Disclaimer />
+</Layout>

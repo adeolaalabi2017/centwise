@@ -1,0 +1,60 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { SITE_NAME } from '../../config/site';
+import { formatCurrency } from '../../lib/format';
+import { breadcrumbJsonLd, faqJsonLd } from '../../lib/pseo';
+
+export function getStaticPaths() {
+  const scenarios = [
+    { slug: '10000-at-7-percent-for-10-years', principal: 10000, rate: 0.07, years: 10 },
+    { slug: '10000-at-7-percent-for-30-years', principal: 10000, rate: 0.07, years: 30 },
+    { slug: '50000-at-7-percent-for-20-years', principal: 50000, rate: 0.07, years: 20 },
+    { slug: '100000-at-8-percent-for-20-years', principal: 100000, rate: 0.08, years: 20 },
+    { slug: '100000-at-6-percent-for-15-years', principal: 100000, rate: 0.06, years: 15 },
+  ];
+  return scenarios.map((s) => ({ params: { scenario: s.slug }, props: s }));
+}
+
+const { principal, rate, years } = Astro.props;
+const ratePct = Math.round(rate * 100);
+const fv = principal * Math.pow(1 + rate / 12, years * 12);
+const interest = fv - principal;
+
+const title = `${formatCurrency(principal, true)} Compounded at ${ratePct}% for ${years} Years | ${SITE_NAME}`;
+const description = `${formatCurrency(principal, true)} invested at ${ratePct}% compounded monthly for ${years} years grows to ${formatCurrency(fv, true)}.`;
+const faqs = [
+  {
+    question: `How much does ${formatCurrency(principal, true)} grow at ${ratePct}% over ${years} years?`,
+    answer: `With monthly compounding at ${ratePct}% APY, ${formatCurrency(principal, true)} grows to ${formatCurrency(fv, true)}, earning ${formatCurrency(interest, true)} in compound interest.`,
+  },
+];
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Compound Interest Calculator', path: '/compound-interest' },
+  { name: `${formatCurrency(principal, true)} at ${ratePct}%`, path: Astro.url.pathname },
+]);
+---
+
+<Layout title={title} description={description} jsonLd={[bcJsonLd, faqJsonLd(faqs)]}>
+  <section class="hub-hero">
+    <h1>{formatCurrency(principal, true)} at {ratePct}% for {years} years</h1>
+    <p class="lead" style="margin-bottom:0">{description}</p>
+  </section>
+
+  <div class="primary-result" style="max-width:680px;margin-bottom:20px">
+    <div class="primary-label">Future Value (Monthly Compounding)</div>
+    <div class="primary-value">{formatCurrency(fv, true)}</div>
+    <div class="primary-sub">
+      {formatCurrency(principal, true)} principal · {formatCurrency(interest, true)} compound interest
+    </div>
+  </div>
+
+  <div class="pseo-cta-row">
+    <a class="btn btn-primary" href={`/compound-interest?principal=${principal}&rate=${ratePct}&years=${years}`}>
+      Open Compound Interest Calculator
+    </a>
+  </div>
+
+  <Disclaimer />
+</Layout>
