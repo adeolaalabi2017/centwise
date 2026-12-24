@@ -9,6 +9,8 @@ interface Props {
 }
 
 const { title, fullUrl, calcTitle } = Astro.props;
+const ADSENSE_CLIENT =
+  process.env.ADSENSE_CLIENT || import.meta.env.ADSENSE_CLIENT || '';
 ---
 
 <!doctype html>
@@ -25,6 +27,14 @@ const { title, fullUrl, calcTitle } = Astro.props;
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
       rel="stylesheet"
     />
+    {ADSENSE_CLIENT && (
+      <script
+        is:inline
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
   </head>
   <body class="embed-body">
     <div class="embed-container">
