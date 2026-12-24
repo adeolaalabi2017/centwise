@@ -49,6 +49,7 @@ interface Props {
 const { title, description, jsonLd, ogImage = '/og-card.png' } = Astro.props;
 const ADSENSE_CLIENT =
   process.env.ADSENSE_CLIENT || import.meta.env.ADSENSE_CLIENT || '';
+const isEmbedPage = Astro.url.pathname.startsWith('/embed');
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -90,7 +91,7 @@ const isActive = (href: string) =>
         } catch (e) {}
       })();
     </script>
-    {ADSENSE_CLIENT && (
+    {ADSENSE_CLIENT && !isEmbedPage && (
       <script
         is:inline
         async
