@@ -1,0 +1,76 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import { InvoiceMaker } from '../components/InvoiceMaker';
+import { SITE_NAME } from '../config/site';
+import { breadcrumbJsonLd, faqJsonLd } from '../lib/pseo';
+
+const faqs = [
+  {
+    question: 'Is this invoice maker really free and watermark-free?',
+    answer: 'Yes. You can create unlimited invoices, add line items, apply discounts or tax/VAT, and print or save as PDF with no watermarks or sign-up required.',
+  },
+  {
+    question: 'Where is my invoice data stored?',
+    answer: 'Everything runs locally in your browser. Drafts are saved only to your device via localStorage and are never uploaded to Centwise servers.',
+  },
+  {
+    question: 'How do I save my invoice as a PDF?',
+    answer: 'Click "Print / Save as PDF", then select "Save as PDF" as the destination in your browser print dialog. Buttons, navigation, and page chrome are hidden automatically.',
+  },
+  {
+    question: 'Which tax rate should I enter on a freelance invoice?',
+    answer: 'Tax rules depend on your location and what you sell. Use the Centwise Sales Tax Calculator or VAT Calculator to double-check rates before sending.',
+  },
+];
+
+const appJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${SITE_NAME} Free Invoice Maker`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  description: 'Free client-side invoice generator with line items, tax/VAT, discounts, local draft saving, and instant PDF print.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Invoice Maker', path: '/invoice' },
+]);
+---
+
+<Layout
+  title={`Free Invoice Maker — Print or Save as PDF | ${SITE_NAME}`}
+  description="Create clean, professional invoices in seconds. Private and client-side with line items, discounts, tax/VAT, local draft saving, and one-click PDF export."
+  jsonLd={[appJsonLd, bcJsonLd, faqJsonLd(faqs)]}
+  ogImage="/og/invoice.svg"
+>
+  <section class="hub-hero no-print">
+    <h1>Free Invoice Maker</h1>
+    <p class="lead" style="margin-bottom:0">
+      Build a clean invoice right in your browser. Drafts save locally and export straight to PDF via print—no account or watermarks.
+    </p>
+  </section>
+
+  <InvoiceMaker client:load />
+
+  <section class="pseo-section no-print">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.question}</h3>
+          <p>{f.answer}</p>
+        </div>
+      ))}
+    </div>
+    <p style="margin-top:14px;color:var(--ink-muted)">
+      Need help with rates? Try the <a href="/sales-tax">Sales Tax Calculator</a>, <a href="/vat">VAT Calculator</a>, or <a href="/income-tax">Income Tax Calculator</a>.
+    </p>
+  </section>
+
+  <div class="no-print">
+    <Disclaimer />
+  </div>
+</Layout>

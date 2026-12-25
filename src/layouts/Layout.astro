@@ -37,6 +37,12 @@ const quickSearchItems: QuickSearchItem[] = [
     href: '/learn',
     kind: 'Lesson' as const,
   })),
+  {
+    title: 'Free Invoice Maker',
+    subtitle: 'Create & print PDF invoices locally',
+    href: '/invoice',
+    kind: 'Calculator' as const,
+  },
 ];
 
 interface Props {
@@ -127,6 +133,7 @@ const isActive = (href: string) =>
         <nav class="header-actions" aria-label="Main navigation">
           <a class={`header-nav-link nav-hide-sm ${isActive('/') ? 'is-active' : ''}`} href="/#all-calculators" aria-current={isActive('/') ? 'page' : undefined}>Calculators</a>
           <a class={`header-nav-link ${isActive('/learn') ? 'is-active' : ''}`} href="/learn" aria-current={isActive('/learn') ? 'page' : undefined}>Learn</a>
+          <a class={`header-nav-link nav-hide-sm ${isActive('/invoice') ? 'is-active' : ''}`} href="/invoice" aria-current={isActive('/invoice') ? 'page' : undefined}>Invoice</a>
           <a class={`header-nav-link ${isActive('/guides') ? 'is-active' : ''}`} href="/guides" aria-current={isActive('/guides') ? 'page' : undefined}>Guides</a>
           <a class={`header-nav-link ${isActive('/glossary') ? 'is-active' : ''}`} href="/glossary" aria-current={isActive('/glossary') ? 'page' : undefined}>Glossary</a>
           <a class={`header-nav-link nav-hide-sm ${isActive('/embed') ? 'is-active' : ''}`} href="/embed" aria-current={isActive('/embed') ? 'page' : undefined}>Embed</a>
@@ -136,8 +143,25 @@ const isActive = (href: string) =>
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
             </svg>
           </button>
+          <button type="button" class="theme-btn mobile-menu-btn" id="mobile-menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
         </nav>
       </div>
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+        <div class="container mobile-nav-inner">
+          <a class={`mobile-nav-link ${isActive('/') ? 'is-active' : ''}`} href="/#all-calculators">Calculators</a>
+          <a class={`mobile-nav-link ${isActive('/learn') ? 'is-active' : ''}`} href="/learn">Learn</a>
+          <a class={`mobile-nav-link ${isActive('/invoice') ? 'is-active' : ''}`} href="/invoice">Invoice</a>
+          <a class={`mobile-nav-link ${isActive('/guides') ? 'is-active' : ''}`} href="/guides">Guides</a>
+          <a class={`mobile-nav-link ${isActive('/glossary') ? 'is-active' : ''}`} href="/glossary">Glossary</a>
+          <a class={`mobile-nav-link ${isActive('/embed') ? 'is-active' : ''}`} href="/embed">Embed</a>
+        </div>
+      </nav>
     </header>
 
     <main class="container">
@@ -149,6 +173,7 @@ const isActive = (href: string) =>
         <span>{SITE_NAME} — {SITE_TAGLINE}. All calculations run locally in your browser.</span>
         <div class="footer-links">
           <a href="/learn">Learn</a>
+          <a href="/invoice">Invoice Maker</a>
           <a href="/guides">Guides</a>
           <a href="/glossary">Glossary</a>
           <a href="/embed">Embed Widgets</a>
@@ -187,6 +212,15 @@ const isActive = (href: string) =>
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', function () {
             navigator.serviceWorker.register('/sw.js').catch(function () {});
+          });
+        }
+        var menuBtn = document.getElementById('mobile-menu-toggle');
+        var mobileNav = document.getElementById('mobile-nav');
+        if (menuBtn && mobileNav) {
+          menuBtn.addEventListener('click', function () {
+            var expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+            menuBtn.setAttribute('aria-expanded', String(!expanded));
+            mobileNav.hidden = expanded;
           });
         }
       })();
