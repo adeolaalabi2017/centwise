@@ -138,6 +138,20 @@ const isActive = (href: string) =>
           <a class={`header-nav-link ${isActive('/glossary') ? 'is-active' : ''}`} href="/glossary" aria-current={isActive('/glossary') ? 'page' : undefined}>Glossary</a>
           <a class={`header-nav-link nav-hide-sm ${isActive('/embed') ? 'is-active' : ''}`} href="/embed" aria-current={isActive('/embed') ? 'page' : undefined}>Embed</a>
           <GlobalSearch client:idle items={quickSearchItems} />
+          <a
+            class="support-btn"
+            href="https://paystack.shop/pay/j94nstc12k"
+            target="_blank"
+            rel="noopener"
+            title="Support Centwise"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 8h1a3 3 0 0 1 0 6h-1" />
+              <path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z" />
+              <path d="M7 2v2M11 2v2M15 2v2" />
+            </svg>
+            <span>Support</span>
+          </a>
           <button type="button" class="theme-btn" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme" style="display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />

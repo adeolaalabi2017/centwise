@@ -192,6 +192,10 @@ a:hover {
     padding: 6px 12px;
     font-size: 0.82rem;
   }
+  .support-btn {
+    padding: 5px 10px;
+    font-size: 0.82rem;
+  }
 }
 
 @media (max-width: 380px) {
@@ -212,10 +216,43 @@ a:hover {
     padding: 5px 10px;
     font-size: 0.78rem;
   }
+  .support-btn {
+    padding: 4px 8px;
+    font-size: 0.76rem;
+    gap: 4px;
+  }
 }
 
 .theme-btn:hover {
   background: #e6f5ea;
+}
+
+.support-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius-pill);
+  padding: 7px 14px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.support-btn:hover {
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.support-btn svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 main {
