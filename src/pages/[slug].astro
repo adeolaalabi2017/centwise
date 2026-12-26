@@ -5,6 +5,7 @@ import { CalculatorLoader } from '../components/CalculatorLoader';
 import { CALCULATORS, CATEGORIES, getRelatedCalculators, type CalculatorMeta } from '../calculators/registry';
 import { SITE_NAME, SITE_URL } from '../config/site';
 import { breadcrumbJsonLd, getScenariosForCalculator } from '../lib/pseo';
+import { CROSS_LINKS, type CrossLink } from '../data/crosslinks';
 
 export function getStaticPaths() {
   return CALCULATORS.map((calc) => ({
@@ -20,6 +21,7 @@ interface Props {
 const { calc } = Astro.props;
 const categoryLabel = CATEGORIES.find((c) => c.id === calc.category)?.label ?? 'Financial';
 const related = getRelatedCalculators(calc.slug, 6);
+const crossLinks: CrossLink[] = CROSS_LINKS[calc.slug] ?? [];
 const scenarios = getScenariosForCalculator(calc.slug);
 
 const cleanSite = (Astro.site?.href ?? SITE_URL).replace(/\/$/, '');
@@ -116,6 +118,19 @@ const CUSTOM_OG: Record<string, string> = {
         {related.map((r) => (
           <li>
             <a href={`/${r.slug}`}>{r.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {crossLinks.length > 0 && (
+    <section class="related-section">
+      <h2>More free tools on Tool Kraft</h2>
+      <ul class="related-links">
+        {crossLinks.map((l) => (
+          <li>
+            <a href={l.href} target="_blank" rel="noopener">{l.label}</a>
           </li>
         ))}
       </ul>
