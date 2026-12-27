@@ -56,7 +56,10 @@ const { title, description, jsonLd, ogImage = '/og-card.png' } = Astro.props;
 const ADSENSE_CLIENT =
   process.env.ADSENSE_CLIENT || import.meta.env.ADSENSE_CLIENT || '';
 const isEmbedPage = Astro.url.pathname.startsWith('/embed');
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+// Canonical must match the URL that actually serves the page (directory
+// format serves at /path/); a slash-less canonical would point at a 308.
+const canonicalPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonicalUrl = new URL(canonicalPath === '/' ? '/' : `${canonicalPath}/`, Astro.site);
 const ogImageUrl = new URL(ogImage, Astro.site).href;
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';

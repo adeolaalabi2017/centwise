@@ -46,7 +46,7 @@ export function formatShortDollar(amount: number): string {
 
 export function getMortgageScenarios(): ScenarioLink[] {
   return MORTGAGE_AMOUNTS.map((amount) => ({
-    href: `/mortgage/${amount}-mortgage-payment`,
+    href: `/mortgage/${amount}-mortgage-payment/`,
     label: `${formatShortDollar(amount)} mortgage`,
   }));
 }
@@ -54,11 +54,11 @@ export function getMortgageScenarios(): ScenarioLink[] {
 export function getSalaryScenarios(): ScenarioLink[] {
   return [
     ...HOURLY_RATES.map((rate) => ({
-      href: `/salary/${rate}-an-hour-is-how-much-a-year`,
+      href: `/salary/${rate}-an-hour-is-how-much-a-year/`,
       label: `$${rate}/hr to annual`,
     })),
     ...ANNUAL_SALARIES.map((annual) => ({
-      href: `/salary/${annual}-a-year-is-how-much-an-hour`,
+      href: `/salary/${annual}-a-year-is-how-much-an-hour/`,
       label: `${formatShortDollar(annual)}/yr to hourly`,
     })),
   ];
@@ -66,28 +66,28 @@ export function getSalaryScenarios(): ScenarioLink[] {
 
 export function getTaxScenarios(): ScenarioLink[] {
   return TAX_INCOMES.map((income) => ({
-    href: `/income-tax/${income}-single-2026`,
+    href: `/income-tax/${income}-single-2026/`,
     label: `${formatShortDollar(income)} tax (2026)`,
   }));
 }
 
 export function getAutoLoanScenarios(): ScenarioLink[] {
   return AUTO_LOAN_AMOUNTS.map((amount) => ({
-    href: `/auto-loan/${amount}-car-loan-payment`,
+    href: `/auto-loan/${amount}-car-loan-payment/`,
     label: `${formatShortDollar(amount)} car loan`,
   }));
 }
 
 export function getInflationScenarios(): ScenarioLink[] {
   return INFLATION_YEARS.map((year) => ({
-    href: `/inflation/100-dollars-in-${year}-to-2026`,
+    href: `/inflation/100-dollars-in-${year}-to-2026/`,
     label: `$100 in ${year} → 2026`,
   }));
 }
 
 export function getStatePaycheckScenarios(): ScenarioLink[] {
   return stateTaxes.states.map((st) => ({
-    href: `/take-home-paycheck/${st.slug}`,
+    href: `/take-home-paycheck/${st.slug}/`,
     label: st.name,
   }));
 }
@@ -121,9 +121,9 @@ export function getScenariosForCategory(category: CategoryId): ScenarioLink[] {
       return [
         ...getTaxScenarios().slice(0, 6),
         ...getSalaryScenarios().slice(0, 4),
-        { href: '/take-home-paycheck/california', label: 'California paycheck' },
-        { href: '/take-home-paycheck/texas', label: 'Texas paycheck' },
-        { href: '/take-home-paycheck/florida', label: 'Florida paycheck' },
+        { href: '/take-home-paycheck/california/', label: 'California paycheck' },
+        { href: '/take-home-paycheck/texas/', label: 'Texas paycheck' },
+        { href: '/take-home-paycheck/florida/', label: 'Florida paycheck' },
         { href: '/take-home-paycheck/new-york', label: 'New York paycheck' },
       ];
     case 'other':
