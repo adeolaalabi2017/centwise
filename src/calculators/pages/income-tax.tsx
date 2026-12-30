@@ -4,7 +4,7 @@ import { CurrencyField, FieldRow, NumberField, PercentField, SelectField } from 
 import { EmptyState, MetricsGrid, PrimaryResult } from '../../components/ResultCard';
 import { BarBreakdown } from '../../components/Chart';
 import { ScheduleTable } from '../../components/ScheduleTable';
-import { calculateTax2026, type FilingStatus } from '../../lib/finance/tax/engine';
+import { calculateTax, type FilingStatus } from '../../lib/finance/tax/engine';
 import { formatCurrency, formatPercent, parseNum } from '../../lib/format';
 import { useStringUrlState } from '../../lib/urlState';
 
@@ -21,7 +21,7 @@ export default function IncomeTaxCalc() {
   const res = useMemo(() => {
     const gross = parseNum(s.grossIncome);
     if (gross === null || gross < 0) return null;
-    return calculateTax2026({
+    return calculateTax({
       grossIncome: gross,
       filingStatus: s.filingStatus as FilingStatus,
       preTaxDeductions: parseNum(s.preTax) ?? 0,
@@ -81,7 +81,7 @@ export default function IncomeTaxCalc() {
         res ? (
           <>
             <PrimaryResult
-              label="2026 federal income tax"
+              label="2027 federal income tax"
               value={formatCurrency(res.federalTax)}
               sub={`Effective federal rate: ${formatPercent(res.effectiveFederalRate, 2)} · Marginal bracket: ${formatPercent(res.marginalRate, 0)}`}
             />
@@ -106,8 +106,8 @@ export default function IncomeTaxCalc() {
               ]}
             />
             <ScheduleTable
-              title="2026 federal bracket breakdown"
-              csvFilename="income-tax-2026.csv"
+              title="2027 federal bracket breakdown"
+              csvFilename="income-tax-2027.csv"
               columns={[
                 { key: 'rate', label: 'Rate' },
                 { key: 'range', label: 'Bracket range' },

@@ -1,6 +1,6 @@
-import taxData from '../../../data/tax-2026.json';
-import payrollData from '../../../data/payroll-2026.json';
-import estateData from '../../../data/estate-2026.json';
+import taxData from '../../../data/tax-2027.json';
+import payrollData from '../../../data/payroll-2027.json';
+import estateData from '../../../data/estate-2027.json';
 
 export type FilingStatus = 'single' | 'mfj' | 'mfs' | 'hoh';
 
@@ -85,7 +85,7 @@ export interface FederalTaxResult {
   lines: BracketLine[];
 }
 
-export function calculateTax2026(input: FederalTaxInput): FederalTaxResult | null {
+export function calculateTax(input: FederalTaxInput): FederalTaxResult | null {
   const {
     grossIncome,
     filingStatus,
@@ -148,7 +148,7 @@ export function calculateTax2026(input: FederalTaxInput): FederalTaxResult | nul
   };
 }
 
-export function calculateMarriageTax2026(income1: number, income2: number): {
+export function calculateMarriageTax(income1: number, income2: number): {
   single1: FederalTaxResult;
   single2: FederalTaxResult;
   combinedSingleFedTax: number;
@@ -156,9 +156,9 @@ export function calculateMarriageTax2026(income1: number, income2: number): {
   difference: number; // positive = penalty, negative = bonus
 } | null {
   if (!Number.isFinite(income1) || income1 < 0 || !Number.isFinite(income2) || income2 < 0) return null;
-  const single1 = calculateTax2026({ grossIncome: income1, filingStatus: 'single' });
-  const single2 = calculateTax2026({ grossIncome: income2, filingStatus: 'single' });
-  const marriedJoint = calculateTax2026({ grossIncome: income1 + income2, filingStatus: 'mfj' });
+  const single1 = calculateTax({ grossIncome: income1, filingStatus: 'single' });
+  const single2 = calculateTax({ grossIncome: income2, filingStatus: 'single' });
+  const marriedJoint = calculateTax({ grossIncome: income1 + income2, filingStatus: 'mfj' });
   if (!single1 || !single2 || !marriedJoint) return null;
   const combinedSingleFedTax = single1.federalTax + single2.federalTax;
   return {
@@ -170,7 +170,7 @@ export function calculateMarriageTax2026(income1: number, income2: number): {
   };
 }
 
-export function calculateEstateTax2026(input: {
+export function calculateEstateTax(input: {
   grossEstate: number;
   debtsAndExpenses?: number;
   charitableDeduction?: number;

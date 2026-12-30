@@ -14,9 +14,9 @@ export const CATEGORY_INTROS: Record<CategoryId, string> = {
   investment:
     'Model compound growth, time value of money (TVM), bond pricing and YTM, IRR, payback period, CAGR, and average portfolio returns.',
   retirement:
-    'Plan 401(k), Traditional and Roth IRA balances, pension lump-sum offers, annuities, RMDs using IRS Table III, and 2026 Social Security benefits.',
+    'Plan 401(k), Traditional and Roth IRA balances, pension lump-sum offers, annuities, RMDs using IRS Table III, and 2027 Social Security benefits.',
   'tax-salary':
-    'Calculate 2026 federal income taxes, FICA, net paychecks, hourly-to-annual salary conversions, marriage tax impact, and federal estate tax.',
+    'Calculate 2027 federal income taxes, FICA, net paychecks, hourly-to-annual salary conversions, marriage tax impact, and federal estate tax.',
   other:
     'Run fixed loans, credit card and multi-debt payoffs, budgets, college savings, live currency conversions, historical CPI-U inflation, sales tax, VAT, margins, and depreciation.',
 };
@@ -66,8 +66,8 @@ export function getSalaryScenarios(): ScenarioLink[] {
 
 export function getTaxScenarios(): ScenarioLink[] {
   return TAX_INCOMES.map((income) => ({
-    href: `/income-tax/${income}-single-2026/`,
-    label: `${formatShortDollar(income)} tax (2026)`,
+    href: `/income-tax/${income}-single-2027/`,
+    label: `${formatShortDollar(income)} tax (2027)`,
   }));
 }
 

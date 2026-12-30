@@ -6,7 +6,7 @@ import { npv, irr, paybackPeriod, roi, cagr, averageReturn } from '../../src/lib
 import { bondPrice, bondYtm, bondCurrentYield } from '../../src/lib/finance/bond';
 import { multiDebtPayoff, creditCardMinPayoff } from '../../src/lib/finance/debt';
 import { calc401k, calcRmd, calcSocialSecurity, comparePensionLumpSum } from '../../src/lib/finance/retirement';
-import { calculateTax2026, calculateMarriageTax2026, calculateEstateTax2026 } from '../../src/lib/finance/tax/engine';
+import { calculateTax, calculateMarriageTax, calculateEstateTax } from '../../src/lib/finance/tax/engine';
 import {
   discount,
   marginFromCostRevenue,
@@ -198,11 +198,11 @@ describe('retirement', () => {
     expect(calcRmd(500000, 73)!.rmd).toBeCloseTo(500000 / 26.5, 2);
   });
 
-  it('computes Social Security PIA with 2026 bend points and early/late adjustments', () => {
+  it('computes Social Security PIA with 2027 bend points and early/late adjustments', () => {
     const fra = calcSocialSecurity({ aime: 5000, claimAge: 67 })!;
-    // 0.9 * 1286 + 0.32 * (5000 - 1286) = 1157.40 + 1188.48 = 2345.88
-    expect(fra.pia).toBeCloseTo(2345.88, 2);
-    expect(fra.monthlyBenefit).toBeCloseTo(2345.88, 2);
+    // 0.9 * 1340 + 0.32 * (5000 - 1340) = 1206.00 + 1171.20 = 2377.20
+    expect(fra.pia).toBeCloseTo(2377.20, 2);
+    expect(fra.monthlyBenefit).toBeCloseTo(2377.20, 2);
     const early = calcSocialSecurity({ aime: 5000, claimAge: 62 })!;
     expect(early.adjustmentFactor).toBeCloseTo(0.7, 4);
     const late = calcSocialSecurity({ aime: 5000, claimAge: 70 })!;
@@ -215,34 +215,34 @@ describe('retirement', () => {
   });
 });
 
-describe('tax 2026', () => {
+describe('tax 2027', () => {
   it('matches hand calculation for single filer earning $100,000 gross', () => {
-    const res = calculateTax2026({ grossIncome: 100000, filingStatus: 'single' })!;
-    // Taxable = 100,000 - 16,100 = 83,900
-    // 10% of 12,400 = 1,240
-    // 12% of (50,400 - 12,400) = 12% of 38,000 = 4,560
-    // 22% of (83,900 - 50,400) = 22% of 33,500 = 7,370
-    // Total federal tax = 1,240 + 4,560 + 7,370 = 13,170
-    expect(res.taxableIncome).toBe(83900);
-    expect(res.federalTax).toBeCloseTo(13170, 2);
+    const res = calculateTax({ grossIncome: 100000, filingStatus: 'single' })!;
+    // Taxable = 100,000 - 16,600 = 83,400
+    // 10% of 12,800 = 1,280
+    // 12% of (52,025 - 12,800) = 12% of 39,225 = 4,707
+    // 22% of (83,400 - 52,025) = 22% of 31,375 = 6,902.50
+    // Total federal tax = 1,280 + 4,707 + 6,902.50 = 12,889.50
+    expect(res.taxableIncome).toBe(83400);
+    expect(res.federalTax).toBeCloseTo(12889.5, 2);
     expect(res.marginalRate).toBe(0.22);
     expect(res.socialSecurityTax).toBeCloseTo(6200, 2);
     expect(res.medicareTax).toBeCloseTo(1450, 2);
   });
 
-  it('caps Social Security tax at $184,500 wage base', () => {
-    const res = calculateTax2026({ grossIncome: 250000, filingStatus: 'single' })!;
-    expect(res.socialSecurityTax).toBeCloseTo(184500 * 0.062, 2);
+  it('caps Social Security tax at $192,300 wage base', () => {
+    const res = calculateTax({ grossIncome: 250000, filingStatus: 'single' })!;
+    expect(res.socialSecurityTax).toBeCloseTo(192300 * 0.062, 2);
     expect(res.additionalMedicareTax).toBeCloseTo(50000 * 0.009, 2);
   });
 
-  it('computes marriage penalty/bonus and estate tax 2026', () => {
-    const m = calculateMarriageTax2026(100000, 0)!;
+  it('computes marriage penalty/bonus and estate tax 2027', () => {
+    const m = calculateMarriageTax(100000, 0)!;
     expect(m.difference).toBeLessThan(0); // marriage bonus for single-earner
-    const e0 = calculateEstateTax2026({ grossEstate: 10_000_000 })!;
+    const e0 = calculateEstateTax({ grossEstate: 10_000_000 })!;
     expect(e0.estateTax).toBe(0);
-    const e1 = calculateEstateTax2026({ grossEstate: 20_000_000 })!;
-    expect(e1.estateTax).toBeCloseTo(5_000_000 * 0.4, 2);
+    const e1 = calculateEstateTax({ grossEstate: 20_000_000 })!;
+    expect(e1.estateTax).toBeCloseTo(4_520_000 * 0.4, 2);
   });
 });
 

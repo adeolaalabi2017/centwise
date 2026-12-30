@@ -1,5 +1,5 @@
 import rmdData from '../../data/rmd-uniform-table.json';
-import ssData from '../../data/ss-bendpoints-2026.json';
+import ssData from '../../data/ss-bendpoints-2027.json';
 import { pv } from './tvm';
 
 export interface Calc401kInput {

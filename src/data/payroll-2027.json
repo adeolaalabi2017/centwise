@@ -1,0 +1,15 @@
+{
+  "year": 2027,
+  "source": "SSA 2027 COLA Fact Sheet (https://www.ssa.gov/news/en/cola/factsheets/2027.html) & SSA contribution and benefit base (https://www.ssa.gov/oact/cola/cbb.html)",
+  "asOf": "2027",
+  "socialSecurityRate": 0.062,
+  "socialSecurityWageBase": 192300,
+  "medicareRate": 0.0145,
+  "additionalMedicareRate": 0.009,
+  "additionalMedicareThreshold": {
+    "single": 200000,
+    "mfj": 250000,
+    "mfs": 125000,
+    "hoh": 200000
+  }
+}

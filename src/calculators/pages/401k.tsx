@@ -117,7 +117,7 @@ export default function Calc401kPage() {
             <PrimaryResult
               label="Projected 401(k) balance"
               value={formatCurrency(res.endBalance)}
-              sub={`In today's dollars: ${formatCurrency(res.realEndBalance)} · Applies 2026 IRS deferral limits`}
+              sub={`In today's dollars: ${formatCurrency(res.realEndBalance)} · Applies 2027 IRS deferral limits`}
             />
             <MetricsGrid
               items={[

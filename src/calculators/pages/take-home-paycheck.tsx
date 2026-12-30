@@ -3,7 +3,7 @@ import { CalculatorShell } from '../../components/CalculatorShell';
 import { CurrencyField, FieldRow, PercentField, SelectField } from '../../components/Fields';
 import { EmptyState, MetricsGrid, PrimaryResult } from '../../components/ResultCard';
 import { BarBreakdown } from '../../components/Chart';
-import { calculateTax2026, type FilingStatus } from '../../lib/finance/tax/engine';
+import { calculateTax, type FilingStatus } from '../../lib/finance/tax/engine';
 import { formatCurrency, formatPercent, parseNum } from '../../lib/format';
 import { useStringUrlState } from '../../lib/urlState';
 
@@ -25,7 +25,7 @@ export default function TakeHomePaycheckCalc() {
     const stateRate = (parseNum(s.stateRate) ?? 0) / 100;
     if (!gross || gross <= 0) return null;
     const k401Amt = Math.min(gross * Math.max(0, k401), 24500);
-    const tax = calculateTax2026({
+    const tax = calculateTax({
       grossIncome: gross,
       filingStatus: s.filingStatus as FilingStatus,
       preTaxDeductions: k401Amt + Math.max(0, hsa),

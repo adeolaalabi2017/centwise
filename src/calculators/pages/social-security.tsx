@@ -60,7 +60,7 @@ export default function SocialSecurityCalc() {
               ]}
             />
             <LineChart
-              title="Monthly benefit by claiming age (2026 bend points)"
+              title="Monthly benefit by claiming age (2027 bend points)"
               xLabels={res.ages}
               series={[{ label: 'Monthly benefit', values: res.monthlyByAge }]}
             />

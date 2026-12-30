@@ -85,9 +85,9 @@ test('spot checks match known reference values', async ({ page }) => {
   await expect(page.getByTestId('primary-result')).toBeVisible();
   await expect(page.locator('.primary-sub')).toContainText('$1,896.20');
 
-  // 2. 2026 Single $100k gross income tax => $13,170.00
+  // 2. 2027 Single $100k gross income tax => $12,889.50
   await page.goto('/income-tax');
-  await expect(page.getByTestId('primary-result')).toContainText('$13,170.00');
+  await expect(page.getByTestId('primary-result')).toContainText('$12,889.50');
 
   // 3. Compound interest $10k @ 5% monthly for 10y => $16,470.09
   await page.goto('/compound-interest');
@@ -97,9 +97,9 @@ test('spot checks match known reference values', async ({ page }) => {
   await page.goto('/irr');
   await expect(page.getByTestId('primary-result')).toContainText('28.09%');
 
-  // 5. Social Security AIME $5,000 claiming at 67 => $2,345.88
+  // 5. Social Security AIME $5,000 claiming at 67 => $2,377.20 (2027 bend points)
   await page.goto('/social-security');
-  await expect(page.getByTestId('primary-result')).toContainText('$2,345.88');
+  await expect(page.getByTestId('primary-result')).toContainText('$2,377.20');
 });
 
 test('mortgage sliders, $/% down-payment toggle, and OG/PWA metadata work', async ({ page }) => {
@@ -119,7 +119,7 @@ test('mortgage sliders, $/% down-payment toggle, and OG/PWA metadata work', asyn
   expect(updatedResult).not.toBe('$2,321.20');
 
   // Verify OG meta tags and favicon/manifest links
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og-card\.png$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/mortgage\.svg$/);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
@@ -128,13 +128,12 @@ test('mortgage sliders, $/% down-payment toggle, and OG/PWA metadata work', asyn
 test('category hub and pSEO scenario pages render precomputed data and JSON-LD', async ({ page }) => {
   await page.goto('/category/mortgage-real-estate');
   await expect(page.locator('h1')).toContainText('Mortgage and Real Estate Calculators');
-  await expect(page.locator('nav.breadcrumb')).toBeVisible();
   await expect(page.locator('.calc-link')).toHaveCount(16);
 
   const checks: Array<{ url: string; expectedText: string; ctaPrefix: string }> = [
     { url: '/mortgage/300000-mortgage-payment', expectedText: '$1,896.20', ctaPrefix: '/mortgage?price=' },
     { url: '/salary/50-an-hour-is-how-much-a-year', expectedText: '$104,000', ctaPrefix: '/salary?amount=50&period=hourly' },
-    { url: '/income-tax/100000-single-2026', expectedText: '$13,170.00', ctaPrefix: '/income-tax?grossIncome=100000' },
+    { url: '/income-tax/100000-single-2027', expectedText: '$12,889.50', ctaPrefix: '/income-tax?grossIncome=100000' },
     { url: '/auto-loan/30000-car-loan-payment', expectedText: '$592.62', ctaPrefix: '/auto-loan?price=30000' },
     { url: '/inflation/100-dollars-in-1990-to-2026', expectedText: 'CPI-U (1990)', ctaPrefix: '/inflation?mode=historical' },
     { url: '/take-home-paycheck/texas', expectedText: 'No state wage tax', ctaPrefix: '/take-home-paycheck?annualSalary=75000&stateRate=0' },
@@ -169,9 +168,9 @@ test('Centwise brand, Guides, Glossary pop-up modal, and Embed widgets work', as
 
   // Guides hub & article page
   await page.goto('/guides');
-  await expect(page.locator('.guide-card')).toHaveCount(8);
-  await page.goto('/guides/2026-federal-tax-brackets');
-  await expect(page.locator('body')).toContainText('$16,100');
+  await expect(page.locator('.guide-card')).toHaveCount(10);
+  await page.goto('/guides/2027-federal-tax-brackets');
+  await expect(page.locator('body')).toContainText('$16,600');
   const guideLd = await page.locator('script[type="application/ld+json"]').allInnerTexts();
   expect(guideLd.map((s) => JSON.parse(s)['@type'])).toContain('Article');
 

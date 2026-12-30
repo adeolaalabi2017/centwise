@@ -1,0 +1,21 @@
+{
+  "year": 2027,
+  "source": "SSA Federal Register notice 2026-21796 (https://www.federalregister.gov/documents/2026/10/26/2026-21796/) & SSA 2027 COLA Fact Sheet",
+  "asOf": "2027",
+  "cola": 0.036,
+  "wageBase": 192300,
+  "maxMonthlyBenefitFRA": 4188,
+  "piaBendPoints": [
+    1340,
+    8077
+  ],
+  "piaRates": [
+    0.9,
+    0.32,
+    0.15
+  ],
+  "fullRetirementAgeDefault": 67,
+  "earlyReductionFirst36PerMonth": 0.005555555555555556,
+  "earlyReductionBeyond36PerMonth": 0.004166666666666667,
+  "delayedCreditPerMonth": 0.006666666666666667
+}

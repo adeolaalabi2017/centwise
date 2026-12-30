@@ -54,7 +54,7 @@ export default function IraCalc() {
           </FieldRow>
           <FieldRow>
             <CurrencyField label="Current IRA balance" name="balance" value={s.balance} onChange={(v) => set('balance', v)} />
-            <CurrencyField label="Annual contribution (2026 limit $7,500)" name="annualContrib" value={s.annualContrib} onChange={(v) => set('annualContrib', v)} />
+            <CurrencyField label="Annual contribution (2027 limit $7,500)" name="annualContrib" value={s.annualContrib} onChange={(v) => set('annualContrib', v)} />
           </FieldRow>
           <PercentField label="Expected annual return" name="annualReturn" value={s.annualReturn} onChange={(v) => set('annualReturn', v)} />
           <FieldRow>

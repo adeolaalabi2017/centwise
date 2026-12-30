@@ -1,5 +1,5 @@
-import taxData from './tax-2026.json';
-import retirementLimits from './retirement-limits-2026.json';
+import taxData from './tax-2027.json';
+import retirementLimits from './retirement-limits-2027.json';
 import stateTaxes from './state-taxes-2026.json';
 import { schedule } from '../lib/finance/amortize';
 import { multiDebtPayoff } from '../lib/finance/debt';
@@ -67,22 +67,22 @@ function formatBracketRows(status: 'single' | 'mfj' | 'hoh'): string[][] {
 
 export const GUIDES: GuideItem[] = [
   {
-    slug: '2026-federal-tax-brackets',
-    title: '2026 Federal Income Tax Brackets & Standard Deductions',
+    slug: '2027-federal-tax-brackets',
+    title: '2027 Federal Income Tax Brackets & Standard Deductions',
     category: 'Taxes',
-    description: 'Official 2026 IRS Rev. Proc. 2025-32 federal tax brackets, rates, and standard deductions for Single, MFJ, and Head of Household filers.',
-    updated: '2026',
-    takeawayLabel: '2026 standard deduction (Single / MFJ)',
-    takeawayValue: '$16,100 / $32,200',
+    description: 'Official 2027 IRS Rev. Proc. 2026-35 federal tax brackets, rates, and standard deductions for Single, MFJ, and Head of Household filers.',
+    updated: '2027',
+    takeawayLabel: '2027 standard deduction (Single / MFJ)',
+    takeawayValue: '$16,600 / $33,200',
     takeawaySub: 'Seven federal rates: 10%, 12%, 22%, 24%, 32%, 35%, and 37%',
     sections: [
       {
-        heading: '2026 Standard Deduction Amounts',
+        heading: '2027 Standard Deduction Amounts',
         paragraphs: [
           'The standard deduction reduces your adjusted gross income (AGI) before federal tax brackets apply. Most filers claim it instead of itemizing.',
         ],
         table: {
-          title: '2026 Standard Deductions',
+          title: '2027 Standard Deductions',
           headers: ['Filing Status', 'Standard Deduction'],
           rows: [
             ['Single', formatCurrency(taxData.standardDeduction.single, true)],
@@ -98,7 +98,7 @@ export const GUIDES: GuideItem[] = [
           'Federal income tax is marginal, not flat. Only the slice of taxable income inside each bracket is taxed at that rate—earning $1 above a threshold never increases the tax on your earlier dollars.',
         ],
         table: {
-          title: '2026 Single Filer Brackets',
+          title: '2027 Single Filer Brackets',
           headers: ['Rate', 'Taxable Income Range'],
           rows: formatBracketRows('single'),
         },
@@ -109,20 +109,20 @@ export const GUIDES: GuideItem[] = [
           'Joint brackets are exactly double Single brackets through the 32% tier, which creates a marriage bonus for single-earner or unequal-income couples.',
         ],
         table: {
-          title: '2026 Married Filing Jointly Brackets',
+          title: '2027 Married Filing Jointly Brackets',
           headers: ['Rate', 'Taxable Income Range'],
           rows: formatBracketRows('mfj'),
         },
       },
     ],
     ctas: [
-      { label: '2026 Income Tax Calculator', href: '/income-tax' },
+      { label: '2027 Income Tax Calculator', href: '/income-tax' },
       { label: 'Marriage Tax Calculator', href: '/marriage-tax' },
     ],
     faqs: [
       {
-        question: 'What is the top federal tax bracket in 2026?',
-        answer: 'The top rate is 37%, applying to taxable income over $640,600 for Single filers and $768,700 for Married Filing Jointly.',
+        question: 'What is the top federal tax bracket in 2027?',
+        answer: 'The top rate is 37%, applying to taxable income over $661,375 for Single filers and $793,650 for Married Filing Jointly.',
       },
       {
         question: 'Are these brackets applied to gross income?',
@@ -131,22 +131,22 @@ export const GUIDES: GuideItem[] = [
     ],
   },
   {
-    slug: '2026-401k-ira-contribution-limits',
-    title: '2026 401(k) & IRA Contribution Limits',
+    slug: '2027-401k-ira-contribution-limits',
+    title: '2027 401(k) & IRA Contribution Limits',
     category: 'Retirement',
-    description: 'Complete 2026 IRS retirement plan contribution limits including standard caps, age 50+ catch-ups, and SECURE 2.0 ages 60–63 super catch-up.',
-    updated: '2026',
-    takeawayLabel: '2026 401(k) / IRA base limits',
-    takeawayValue: '$24,500 / $7,500',
-    takeawaySub: 'Ages 60–63 get an $11,250 super catch-up in 401(k) plans ($35,750 total)',
+    description: 'Complete 2027 IRS retirement plan contribution limits including standard caps, age 50+ catch-ups, and SECURE 2.0 ages 60–63 super catch-up.',
+    updated: '2027',
+    takeawayLabel: '2027 401(k) / IRA base limits',
+    takeawayValue: '$25,500 / $7,500',
+    takeawaySub: 'Ages 60–63 get an $11,750 super catch-up in 401(k) plans ($37,250 total)',
     sections: [
       {
-        heading: '2026 Contribution Caps at a Glance',
+        heading: '2027 Contribution Caps at a Glance',
         paragraphs: [
           'The IRS adjusts retirement account limits annually for inflation. Employer matching contributions do not count toward your personal employee deferral limit.',
         ],
         table: {
-          title: '2026 IRS Retirement Contribution Limits',
+          title: '2027 IRS Retirement Contribution Limits',
           headers: ['Account / Age Group', 'Base Limit', 'Catch-Up', 'Total Max'],
           rows: [
             ['401(k) / 403(b) — Under 50', formatCurrency(retirementLimits.k401.electiveDeferral, true), '$0', formatCurrency(retirementLimits.k401.electiveDeferral, true)],
@@ -171,7 +171,7 @@ export const GUIDES: GuideItem[] = [
     faqs: [
       {
         question: 'Can I put $7,500 in both a Traditional IRA and a Roth IRA?',
-        answer: 'No. The $7,500 limit ($8,600 if 50+) is a combined cap across all Traditional and Roth IRAs you own.',
+        answer: 'No. The $7,500 limit ($8,600 if 50+) is a combined cap across all Traditional and Roth IRAs you own. The 2027 401(k) deferral limit is $25,500 ($34,000 with the age-50+ catch-up).',
       },
     ],
   },
@@ -280,10 +280,10 @@ export const GUIDES: GuideItem[] = [
           'By multiplication commutativity, paying 22% tax upfront (Roth) and growing tax-free produces the exact same spendable balance as growing pre-tax (Traditional) and paying 22% tax on withdrawal. The winner is simply whichever side faces the lower tax rate.',
         ],
         table: {
-          title: 'Key Differences in 2026',
+          title: 'Key Differences in 2027',
           headers: ['Feature', 'Traditional IRA', 'Roth IRA'],
           rows: [
-            ['2026 contribution limit', '$7,500 ($8,600 age 50+)', '$7,500 ($8,600 age 50+)'],
+            ['2027 contribution limit', '$7,500 ($8,600 age 50+)', '$7,500 ($8,600 age 50+)'],
             ['Tax treatment today', 'Deductible (if eligible)', 'After-tax dollars'],
             ['Withdrawals in retirement', 'Taxed as ordinary income', 'Tax-free if qualified'],
             ['Required Minimum Distributions', 'Yes (starting at IRS age)', 'No RMDs during owner lifetime'],
@@ -409,6 +409,102 @@ export const GUIDES: GuideItem[] = [
       {
         question: 'When is renting clearly smarter?',
         answer: 'If you expect to move within 3–4 years, when rent is much cheaper than total monthly ownership costs, or if buying depletes your emergency fund.',
+      },
+    ],
+  },
+  {
+    slug: '2026-federal-tax-brackets',
+    title: '2026 Federal Income Tax Brackets & Standard Deductions (Prior Year)',
+    category: 'Taxes',
+    description: 'Official 2026 IRS Rev. Proc. 2025-32 federal tax brackets, rates, and standard deductions, kept for reference and prior-year comparisons.',
+    updated: '2026',
+    takeawayLabel: '2026 standard deduction (Single / MFJ)',
+    takeawayValue: '$16,100 / $32,200',
+    takeawaySub: 'Seven federal rates: 10%, 12%, 22%, 24%, 32%, 35%, and 37%',
+    sections: [
+      {
+        heading: '2026 Standard Deduction Amounts',
+        paragraphs: [
+          'The standard deduction reduces your adjusted gross income (AGI) before federal tax brackets apply. Most filers claim it instead of itemizing. For 2027 brackets, see the 2027 edition of this guide.',
+        ],
+        table: {
+          title: '2026 Standard Deductions',
+          headers: ['Filing Status', 'Standard Deduction'],
+          rows: [
+            ['Single', '$16,100'],
+            ['Married Filing Jointly', '$32,200'],
+            ['Married Filing Separately', '$16,100'],
+            ['Head of Household', '$24,150'],
+          ],
+        },
+      },
+      {
+        heading: '2026 Bracket Thresholds',
+        paragraphs: [
+          'Federal income tax is marginal: only the slice of taxable income inside each bracket is taxed at that rate.',
+        ],
+        table: {
+          title: '2026 Bracket Thresholds by Filing Status',
+          headers: ['Rate', 'Single', 'Married Filing Jointly', 'Head of Household'],
+          rows: [
+            ['10%', 'Up to $12,400', 'Up to $24,800', 'Up to $17,700'],
+            ['12%', '$12,401–$50,400', '$24,801–$100,800', '$17,701–$66,450'],
+            ['22%', '$50,401–$105,700', '$100,801–$211,400', '$66,451–$105,675'],
+            ['24%', '$105,701–$201,775', '$211,401–$403,550', '$105,676–$201,775'],
+            ['32%', '$201,776–$256,225', '$403,551–$512,450', '$201,776–$256,225'],
+            ['35%', '$256,226–$640,600', '$512,451–$768,700', '$256,226–$640,600'],
+            ['37%', 'Over $640,600', 'Over $768,700', 'Over $640,600'],
+          ],
+        },
+      },
+    ],
+    ctas: [
+      { label: '2027 Federal Tax Brackets Guide', href: '/guides/2027-federal-tax-brackets' },
+      { label: 'Income Tax Calculator', href: '/income-tax' },
+    ],
+    faqs: [
+      {
+        question: 'Do the 2026 brackets still apply?',
+        answer: 'They apply to 2026 income, which you file in early 2027. Income earned in 2027 is taxed under the 2027 brackets.',
+      },
+    ],
+  },
+  {
+    slug: '2026-401k-ira-contribution-limits',
+    title: '2026 401(k) & IRA Contribution Limits (Prior Year)',
+    category: 'Retirement',
+    description: 'Complete 2026 IRS retirement plan contribution limits including standard caps, age 50+ catch-ups, and SECURE 2.0 ages 60–63 super catch-up, kept for reference.',
+    updated: '2026',
+    takeawayLabel: '2026 401(k) / IRA base limits',
+    takeawayValue: '$24,500 / $7,500',
+    takeawaySub: 'Ages 60–63 get an $11,250 super catch-up in 401(k) plans ($35,750 total)',
+    sections: [
+      {
+        heading: '2026 Contribution Caps at a Glance',
+        paragraphs: [
+          'The IRS adjusts retirement account limits annually for inflation. Employer matching contributions do not count toward your personal employee deferral limit. For 2027 limits, see the 2027 edition of this guide.',
+        ],
+        table: {
+          title: '2026 IRS Retirement Contribution Limits',
+          headers: ['Account / Age Group', 'Base Limit', 'Catch-Up', 'Total Max'],
+          rows: [
+            ['401(k) / 403(b) — Under 50', '$24,500', '$0', '$24,500'],
+            ['401(k) / 403(b) — Ages 50–59, 64+', '$24,500', '$8,000', '$32,500'],
+            ['401(k) / 403(b) — Ages 60–63', '$24,500', '$11,250', '$35,750'],
+            ['IRA (Traditional + Roth) — Under 50', '$7,500', '$0', '$7,500'],
+            ['IRA (Traditional + Roth) — Age 50+', '$7,500', '$1,100', '$8,600'],
+          ],
+        },
+      },
+    ],
+    ctas: [
+      { label: '2027 401(k) & IRA Limits Guide', href: '/guides/2027-401k-ira-contribution-limits' },
+      { label: '401(k) Calculator', href: '/401k' },
+    ],
+    faqs: [
+      {
+        question: 'Can I still make 2026 contributions?',
+        answer: 'Yes. You can make 2026 IRA (and HSA) contributions until the April 2027 tax deadline, even after the calendar year has ended.',
       },
     ],
   },

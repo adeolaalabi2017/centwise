@@ -1,0 +1,2 @@
+# Legacy year-slug redirects (2026 -> 2027 income-tax scenario pages)
+/income-tax/:income-single-2026  /income-tax/:income-single-2027  301

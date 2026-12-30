@@ -1,0 +1,14 @@
+{
+  "year": 2027,
+  "source": "IRS Notice 2026-66 / IR-2026-136 (https://www.irs.gov/pub/irs-drop/n-26-66.pdf)",
+  "asOf": "2027",
+  "k401": {
+    "electiveDeferral": 25500,
+    "catchUp50Plus": 8500,
+    "superCatchUp60To63": 11750
+  },
+  "ira": {
+    "contribution": 7500,
+    "catchUp50Plus": 1100
+  }
+}

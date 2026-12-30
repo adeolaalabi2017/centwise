@@ -227,7 +227,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'Retirement',
     shortDef: 'Employer-sponsored retirement plan with tax advantages and matching.',
     explanation:
-      'Traditional 401(k) contributions reduce taxable income today and grow tax-deferred until withdrawal. For 2026, employees can contribute up to $24,500 ($32,500 age 50+; $35,750 ages 60–63), plus employer matches.',
+      'Traditional 401(k) contributions reduce taxable income today and grow tax-deferred until withdrawal. For 2027, employees can contribute up to $25,500 ($34,000 age 50+; $37,250 ages 60–63), plus employer matches.',
     example: 'Contributing 6% to capture a 50% employer match instantly adds 3% free pay.',
     relatedSlugs: ['401k', 'retirement', 'take-home-paycheck'],
   },
@@ -237,7 +237,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'Retirement',
     shortDef: 'Individual retirement account funded with after-tax dollars for tax-free growth.',
     explanation:
-      'You pay income tax upfront on Roth IRA contributions, but qualified withdrawals in retirement are completely federal-tax-free and not subject to RMDs. The 2026 limit is $7,500 ($8,600 if age 50+).',
+      'You pay income tax upfront on Roth IRA contributions, but qualified withdrawals in retirement are completely federal-tax-free and not subject to RMDs. The 2027 limit is $7,500 ($8,600 if age 50+).',
     example: 'If your tax rate will be higher in retirement than today, Roth typically beats Traditional.',
     relatedSlugs: ['roth-ira', 'ira', 'retirement'],
   },
@@ -248,7 +248,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     shortDef: 'Tax-deferred individual retirement account taxed on withdrawal.',
     explanation:
       'Eligible Traditional IRA contributions may be tax-deductible today, lowering your current tax bill. Earnings grow tax-deferred, and withdrawals in retirement are taxed as ordinary income.',
-    example: 'The 2026 combined IRA contribution limit (Traditional + Roth) is $7,500 ($8,600 at age 50+).',
+    example: 'The 2027 combined IRA contribution limit (Traditional + Roth) is $7,500 ($8,600 at age 50+).',
     relatedSlugs: ['ira', 'roth-ira', 'rmd'],
   },
   {
@@ -278,8 +278,8 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'Retirement',
     shortDef: 'Your monthly Social Security benefit if claimed at Full Retirement Age.',
     explanation:
-      'The SSA derives PIA from AIME using annual bend points. For 2026, it pays 90% of the first $1,286 of AIME, 32% from $1,286 to $7,749, and 15% above $7,749.',
-    example: 'An AIME of $5,000 yields a 2026 PIA of $2,345.88 per month at age 67.',
+      'The SSA derives PIA from AIME using annual bend points. For 2027, it pays 90% of the first $1,340 of AIME, 32% from $1,340 to $8,077, and 15% above $8,077.',
+    example: 'An AIME of $5,000 yields a 2027 PIA of $2,377.20 per month at age 67.',
     relatedSlugs: ['social-security'],
   },
   {
@@ -298,7 +298,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'Taxes',
     shortDef: 'Fixed dollar amount subtracted from AGI before federal tax applies.',
     explanation:
-      'Most taxpayers take the standard deduction instead of itemizing because it is simpler and often larger. For 2026, the IRS amounts are $16,100 (Single/MFS), $32,200 (Married Filing Jointly), and $24,150 (Head of Household).',
+      'Most taxpayers take the standard deduction instead of itemizing because it is simpler and often larger. For 2027, the IRS amounts are $16,600 (Single/MFS), $33,200 (Married Filing Jointly), and $24,925 (Head of Household).',
     example: 'A single filer earning $100,000 gross pays federal tax on $83,900 after the $16,100 deduction.',
     relatedSlugs: ['income-tax', 'marriage-tax', 'take-home-paycheck'],
   },
@@ -309,7 +309,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     shortDef: 'The tax rate paid on your very next dollar of taxable income.',
     explanation:
       'U.S. federal brackets are progressive—moving into a higher bracket does not raise the tax rate on dollars earned in lower brackets. Only the slice inside the new bracket is taxed at the higher rate.',
-    example: 'In 2026, a single filer with $83,900 taxable income is in the 22% marginal bracket.',
+    example: 'In 2027, a single filer with $83,400 taxable income is in the 22% marginal bracket.',
     relatedSlugs: ['income-tax', 'marriage-tax'],
   },
   {
@@ -329,7 +329,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'Taxes',
     shortDef: 'Federal payroll taxes funding Social Security and Medicare.',
     explanation:
-      'Employees pay 6.2% for Social Security on wages up to the annual cap ($184,500 in 2026) and 1.45% for Medicare on all wages, plus an extra 0.9% Additional Medicare tax above $200k (single) / $250k (MFJ).',
+      'Employees pay 6.2% for Social Security on wages up to the annual cap ($192,300 in 2027) and 1.45% for Medicare on all wages, plus an extra 0.9% Additional Medicare tax above $200k (single) / $250k (MFJ).',
     example: 'On $100,000 gross wages, FICA totals $7,650 ($6,200 SS + $1,450 Medicare).',
     relatedSlugs: ['take-home-paycheck', 'income-tax'],
   },
@@ -339,7 +339,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'Taxes',
     shortDef: 'Dollar value shielded from federal gift and estate tax.',
     explanation:
-      'For 2026, the IRS basic exclusion amount is $15,000,000 per individual ($30M for married couples using portability). Taxable estates above the exemption are taxed at a top 40% rate.',
+      'For 2027, the IRS basic exclusion amount is $15,480,000 per individual ($30M for married couples using portability). Taxable estates above the exemption are taxed at a top 40% rate.',
     example: 'A $20,000,000 taxable estate faces federal tax on the $5,000,000 excess ($2,000,000 tax).',
     relatedSlugs: ['estate-tax'],
   },

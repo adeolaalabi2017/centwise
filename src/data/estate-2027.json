@@ -1,0 +1,57 @@
+{
+  "year": 2027,
+  "source": "IRS Rev. Proc. 2026-35 \u00a73.44 & \u00a73.46 (https://www.irs.gov/pub/irs-drop/rp-26-35.pdf)",
+  "asOf": "2027",
+  "basicExclusionAmount": 15480000,
+  "annualGiftExclusion": 20000,
+  "unifiedRateSchedule": [
+    {
+      "max": 10000,
+      "rate": 0.18
+    },
+    {
+      "max": 20000,
+      "rate": 0.2
+    },
+    {
+      "max": 40000,
+      "rate": 0.22
+    },
+    {
+      "max": 60000,
+      "rate": 0.24
+    },
+    {
+      "max": 80000,
+      "rate": 0.26
+    },
+    {
+      "max": 100000,
+      "rate": 0.28
+    },
+    {
+      "max": 150000,
+      "rate": 0.3
+    },
+    {
+      "max": 250000,
+      "rate": 0.32
+    },
+    {
+      "max": 500000,
+      "rate": 0.34
+    },
+    {
+      "max": 750000,
+      "rate": 0.37
+    },
+    {
+      "max": 1000000,
+      "rate": 0.39
+    },
+    {
+      "max": null,
+      "rate": 0.4
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { useMemo } from 'preact/hooks';
 import { CalculatorShell } from '../../components/CalculatorShell';
 import { CurrencyField, FieldRow } from '../../components/Fields';
 import { EmptyState, MetricsGrid, PrimaryResult } from '../../components/ResultCard';
-import { calculateMarriageTax2026 } from '../../lib/finance/tax/engine';
+import { calculateMarriageTax } from '../../lib/finance/tax/engine';
 import { formatCurrency, parseNum } from '../../lib/format';
 import { useStringUrlState } from '../../lib/urlState';
 
@@ -16,7 +16,7 @@ export default function MarriageTaxCalc() {
     const i1 = parseNum(s.income1);
     const i2 = parseNum(s.income2);
     if (i1 === null || i2 === null || i1 < 0 || i2 < 0) return null;
-    return calculateMarriageTax2026(i1, i2);
+    return calculateMarriageTax(i1, i2);
   }, [s]);
 
   return (
@@ -34,7 +34,7 @@ export default function MarriageTaxCalc() {
             <PrimaryResult
               label={res.difference > 0 ? 'Estimated marriage penalty' : res.difference < 0 ? 'Estimated marriage bonus' : 'No tax difference'}
               value={formatCurrency(Math.abs(res.difference))}
-              sub="2026 federal income tax using standard deductions"
+              sub="2027 federal income tax using standard deductions"
             />
             <MetricsGrid
               items={[

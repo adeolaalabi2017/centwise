@@ -2,7 +2,7 @@ import { useMemo } from 'preact/hooks';
 import { CalculatorShell } from '../../components/CalculatorShell';
 import { CurrencyField, FieldRow } from '../../components/Fields';
 import { EmptyState, MetricsGrid, PrimaryResult } from '../../components/ResultCard';
-import { calculateEstateTax2026 } from '../../lib/finance/tax/engine';
+import { calculateEstateTax } from '../../lib/finance/tax/engine';
 import { formatCurrency, formatPercent, parseNum } from '../../lib/format';
 import { useStringUrlState } from '../../lib/urlState';
 
@@ -18,7 +18,7 @@ export default function EstateTaxCalc() {
   const res = useMemo(() => {
     const gross = parseNum(s.grossEstate);
     if (gross === null || gross < 0) return null;
-    return calculateEstateTax2026({
+    return calculateEstateTax({
       grossEstate: gross,
       debtsAndExpenses: Math.max(0, parseNum(s.debts) ?? 0),
       charitableDeduction: Math.max(0, parseNum(s.charitable) ?? 0),
@@ -47,9 +47,9 @@ export default function EstateTaxCalc() {
         res ? (
           <>
             <PrimaryResult
-              label="Estimated 2026 federal estate tax"
+              label="Estimated 2027 federal estate tax"
               value={formatCurrency(res.estateTax, true)}
-              sub={`Effective rate: ${formatPercent(res.effectiveRate, 2)} · 2026 basic exclusion: $15,000,000`}
+              sub={`Effective rate: ${formatPercent(res.effectiveRate, 2)} · 2027 basic exclusion: $15,480,000`}
             />
             <MetricsGrid
               items={[

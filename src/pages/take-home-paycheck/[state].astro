@@ -3,7 +3,7 @@ import { SITE_NAME } from '../../config/site';
 import Layout from '../../layouts/Layout.astro';
 import Disclaimer from '../../components/Disclaimer.astro';
 import stateData from '../../data/state-taxes-2026.json';
-import { calculateTax2026 } from '../../lib/finance/tax/engine';
+import { calculateTax } from '../../lib/finance/tax/engine';
 import { formatCurrency, formatPercent } from '../../lib/format';
 import { breadcrumbJsonLd, faqJsonLd } from '../../lib/pseo';
 
@@ -40,7 +40,7 @@ const typeLabel =
 
 const salaries = [50000, 75000, 100000, 150000, 200000];
 const rows = salaries.map((gross) => {
-  const t = calculateTax2026({ grossIncome: gross, filingStatus: 'single', stateTaxRate: state.estRate })!;
+  const t = calculateTax({ grossIncome: gross, filingStatus: 'single', stateTaxRate: state.estRate })!;
   return {
     gross,
     federal: t.federalTax,
@@ -65,8 +65,8 @@ const faqs = [
           : `Yes. ${state.name} uses graduated income tax brackets with a top marginal rate of ${formatPercent(state.topRate, 2)} in 2026. ${state.note}`,
   },
   {
-    question: `What is the take-home pay on a $75,000 salary in ${state.name} (2026)?`,
-    answer: `For a Single filer earning $75,000 in ${state.name} with the 2026 federal standard deduction ($16,100), estimated take-home pay is ${formatCurrency(sample75.netAnnual)} per year (${formatCurrency(sample75.netBiweekly)} biweekly) after ${formatCurrency(sample75.federal)} federal tax, ${formatCurrency(sample75.fica)} FICA, and ${formatCurrency(sample75.stateTax)} estimated state tax.`,
+    question: `What is the take-home pay on a $75,000 salary in ${state.name}?`,
+    answer: `For a Single filer earning $75,000 in ${state.name} with the 2027 federal standard deduction ($16,600), estimated take-home pay is ${formatCurrency(sample75.netAnnual)} per year (${formatCurrency(sample75.netBiweekly)} biweekly) after ${formatCurrency(sample75.federal)} federal tax, ${formatCurrency(sample75.fica)} FICA, and ${formatCurrency(sample75.stateTax)} estimated state tax.`,
   },
   {
     question: `What is the effective tax rate for ${state.name} in these estimates?`,
@@ -88,12 +88,12 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
 ---
 
 <Layout
-  title={`${state.name} Take-Home Paycheck Calculator (2026 Taxes) | ${SITE_NAME}`}
-  description={`Estimate 2026 take-home pay in ${state.name} (${typeLabel}). Compare federal, FICA, and state taxes across $50k to $200k salaries.`}
+  title={`${state.name} Take-Home Paycheck Calculator (2027 Taxes) | ${SITE_NAME}`}
+  description={`Estimate 2027 take-home pay in ${state.name} (${typeLabel}). Compare federal, FICA, and state taxes across $50k to $200k salaries.`}
   jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
 >
 
-  <h1>{state.name} Take-Home Paycheck (2026)</h1>
+  <h1>{state.name} Take-Home Paycheck (2027)</h1>
   <p class="lead">{state.note}</p>
 
   <div class="primary-result" style="max-width:680px">
@@ -128,13 +128,13 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
       Customize {state.name} paycheck
     </a>
     <a class="btn" href={`/income-tax?grossIncome=75000&stateRate=${estRatePct}`}>
-      Open 2026 Income Tax Calculator
+      Open 2027 Income Tax Calculator
     </a>
   </div>
 
   <section class="pseo-section">
     <div class="table-block">
-      <div class="chart-title">Estimated 2026 take-home pay in {state.name} (Single filer)</div>
+      <div class="chart-title">Estimated 2027 take-home pay in {state.name} (Single filer)</div>
       <div class="table-scroll">
         <table class="data-table">
           <thead>

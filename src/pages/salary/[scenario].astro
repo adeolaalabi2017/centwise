@@ -2,7 +2,7 @@
 import { SITE_NAME } from '../../config/site';
 import Layout from '../../layouts/Layout.astro';
 import Disclaimer from '../../components/Disclaimer.astro';
-import { calculateTax2026 } from '../../lib/finance/tax/engine';
+import { calculateTax } from '../../lib/finance/tax/engine';
 import { formatCurrency, formatPercent } from '../../lib/format';
 import { ANNUAL_SALARIES, HOURLY_RATES, breadcrumbJsonLd, faqJsonLd, formatShortDollar } from '../../lib/pseo';
 
@@ -26,7 +26,7 @@ export function getStaticPaths() {
 const { kind, value } = Astro.props;
 const annualGross = kind === 'hourly' ? value * 40 * 52 : value;
 const hourlyRate = kind === 'hourly' ? value : value / (40 * 52);
-const tax = calculateTax2026({ grossIncome: annualGross, filingStatus: 'single' })!;
+const tax = calculateTax({ grossIncome: annualGross, filingStatus: 'single' })!;
 const netAnnual = tax.netIncome;
 
 const titleText =
@@ -53,12 +53,12 @@ const faqs = [
     answer: `Working full-time (40 hours/week for 52 weeks, or 2,080 hours/year), $${hourlyRate.toFixed(2)}/hour equals ${formatCurrency(annualGross, true)} per year before taxes, or roughly ${formatCurrency(annualGross / 12)} per month gross.`,
   },
   {
-    question: `How much is ${formatCurrency(annualGross, true)} a year after 2026 federal taxes?`,
-    answer: `For a single filer taking the 2026 standard deduction ($16,100), federal income tax is ${formatCurrency(tax.federalTax)} and FICA is ${formatCurrency(tax.ficaTax)}, leaving about ${formatCurrency(netAnnual)} per year (${formatCurrency(netAnnual / 26)} biweekly) before state taxes.`,
+    question: `How much is ${formatCurrency(annualGross, true)} a year after 2027 federal taxes?`,
+    answer: `For a single filer taking the 2027 standard deduction ($16,600), federal income tax is ${formatCurrency(tax.federalTax)} and FICA is ${formatCurrency(tax.ficaTax)}, leaving about ${formatCurrency(netAnnual)} per year (${formatCurrency(netAnnual / 26)} biweekly) before state taxes.`,
   },
   {
     question: `What is the monthly take-home pay for ${formatCurrency(annualGross, true)} gross?`,
-    answer: `Estimated monthly take-home pay after 2026 federal income tax and FICA is ${formatCurrency(netAnnual / 12)} (assuming no state income tax or pre-tax 401(k)/HSA deductions).`,
+    answer: `Estimated monthly take-home pay after 2027 federal income tax and FICA is ${formatCurrency(netAnnual / 12)} (assuming no state income tax or pre-tax 401(k)/HSA deductions).`,
   },
 ];
 
@@ -72,27 +72,27 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
 ---
 
 <Layout
-  title={`${titleText} (2026 After Tax) | ${SITE_NAME}`}
-  description={`Convert ${kind === 'hourly' ? `$${value}/hour` : `${formatCurrency(value, true)}/year`} into hourly, weekly, biweekly, monthly, and annual pay with estimated 2026 federal taxes.`}
+  title={`${titleText} (2027 After Tax) | ${SITE_NAME}`}
+  description={`Convert ${kind === 'hourly' ? `$${value}/hour` : `${formatCurrency(value, true)}/year`} into hourly, weekly, biweekly, monthly, and annual pay with estimated 2027 federal taxes.`}
   jsonLd={[bcJsonLd, faqJsonLd(faqs)]}
 >
 
   <h1>{titleText}</h1>
   <p class="lead">
-    Full-time gross pay breakdown (2,080 hours/year) paired with estimated 2026 single-filer federal income tax and FICA withholding.
+    Full-time gross pay breakdown (2,080 hours/year) paired with estimated 2027 single-filer federal income tax and FICA withholding.
   </p>
 
   <div class="primary-result" style="max-width:680px">
     <div class="primary-label">{primaryLabel}</div>
     <div class="primary-value">{primaryVal}</div>
     <div class="primary-sub">
-      Est. 2026 net take-home (Single, no state tax): {formatCurrency(netAnnual, true)}/yr · {formatCurrency(netAnnual / 12)}/mo
+      Est. 2027 net take-home (Single, no state tax): {formatCurrency(netAnnual, true)}/yr · {formatCurrency(netAnnual / 12)}/mo
     </div>
   </div>
 
   <div class="metrics-grid" style="max-width:860px;margin-top:20px">
     <div>
-      <div class="metric-label">2026 Federal income tax</div>
+      <div class="metric-label">2027 Federal income tax</div>
       <div class="metric-value">{formatCurrency(tax.federalTax)}</div>
     </div>
     <div>
@@ -116,7 +116,7 @@ const bcJsonLd = breadcrumbJsonLd(Astro.site, [
 
   <section class="pseo-section">
     <div class="table-block">
-      <div class="chart-title">Pay period breakdown (gross vs est. 2026 after-tax)</div>
+      <div class="chart-title">Pay period breakdown (gross vs est. 2027 after-tax)</div>
       <div class="table-scroll">
         <table class="data-table">
           <thead>
