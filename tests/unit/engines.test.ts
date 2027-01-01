@@ -5,7 +5,7 @@ import { project } from '../../src/lib/finance/growth';
 import { npv, irr, paybackPeriod, roi, cagr, averageReturn } from '../../src/lib/finance/cashflow';
 import { bondPrice, bondYtm, bondCurrentYield } from '../../src/lib/finance/bond';
 import { multiDebtPayoff, creditCardMinPayoff } from '../../src/lib/finance/debt';
-import { calc401k, calcRmd, calcSocialSecurity, comparePensionLumpSum } from '../../src/lib/finance/retirement';
+import { calc401k, calcRmd, calcSocialSecurity, comparePensionLumpSum, calcEmployerMatch, calc401kRothVsTraditional, electiveDeferralLimit2027 } from '../../src/lib/finance/retirement';
 import { calculateTax, calculateMarriageTax, calculateEstateTax } from '../../src/lib/finance/tax/engine';
 import {
   discount,
@@ -212,6 +212,140 @@ describe('retirement', () => {
   it('compares pension lump sum vs annuity PV', () => {
     const cmp = comparePensionLumpSum(400000, 2000, 25, 0.05)!;
     expect(cmp.winner).toBe('lump-sum');
+  });
+
+  it('uses 2027 elective deferral limits by age', () => {
+    expect(electiveDeferralLimit2027(40)).toBe(25500);
+    expect(electiveDeferralLimit2027(52)).toBe(34000); // 25,500 + 8,500 catch-up
+    expect(electiveDeferralLimit2027(61)).toBe(37250); // 25,500 + 11,750 super catch-up
+    expect(electiveDeferralLimit2027(64)).toBe(34000);
+  });
+
+  it('computes employer match with the simple formula and reports match left on the table', () => {
+    const res = calcEmployerMatch({
+      currentAge: 40,
+      retireAge: 45,
+      salary: 100000,
+      contribPct: 0.03, // below the 6% match cap
+      formula: { type: 'simple', rate: 0.5, capPct: 0.06 },
+      salaryGrowth: 0,
+      annualReturn: 0,
+    })!;
+    // 50% of 3% of salary = 1,500; full-cap match would be 3,000
+    expect(res.annualMatch).toBeCloseTo(1500, 2);
+    expect(res.leftOnTable).toBeCloseTo(1500, 2);
+    expect(res.rows).toHaveLength(5);
+  });
+
+  it('computes tiered match: 100% of first 3% plus 50% of next 2%', () => {
+    const res = calcEmployerMatch({
+      currentAge: 40,
+      retireAge: 41,
+      salary: 100000,
+      contribPct: 0.06,
+      formula: { type: 'tiered', tier1Rate: 1, tier1CapPct: 0.03, tier2Rate: 0.5, tier2CapPct: 0.02 },
+      salaryGrowth: 0,
+      annualReturn: 0,
+    })!;
+    // 3% + 50% of 2% = 4% of salary
+    expect(res.annualMatch).toBeCloseTo(4000, 2);
+  });
+
+  it('computes flat non-elective contribution independent of deferral', () => {
+    const res = calcEmployerMatch({
+      currentAge: 40,
+      retireAge: 41,
+      salary: 100000,
+      contribPct: 0,
+      formula: { type: 'flat', pct: 0.03 },
+      salaryGrowth: 0,
+      annualReturn: 0,
+    })!;
+    expect(res.annualMatch).toBeCloseTo(3000, 2);
+    expect(res.leftOnTable).toBe(0);
+  });
+
+  it('caps match at the 2027 section 415(c) annual additions limit', () => {
+    const res = calcEmployerMatch({
+      currentAge: 40,
+      retireAge: 41,
+      salary: 2000000,
+      contribPct: 0.3, // deferral capped at 25,500; matched pct = min(30%, 20%) = 20%
+      formula: { type: 'simple', rate: 1, capPct: 0.2 }, // match base capped at 375,000 × 20% = 75,000
+      salaryGrowth: 0,
+      annualReturn: 0,
+    })!;
+    // 415(c) 75,000 − deferral 25,500 = 49,500 max match
+    expect(res.annualMatch).toBeCloseTo(49500, 2);
+  });
+
+  it('compares Roth vs Traditional 401(k) on equal take-home pay', () => {
+    const res = calc401kRothVsTraditional({
+      currentAge: 40,
+      retireAge: 50,
+      currentTradBalance: 0,
+      currentRothBalance: 0,
+      salary: 100000,
+      rothPct: 0.1,
+      curTaxRate: 0.22,
+      retireTaxRate: 0.22,
+      matchRate: 0,
+      matchCapPct: 0,
+      salaryGrowth: 0,
+      annualReturn: 0,
+    })!;
+    // Roth defers 10,000/yr; Traditional defers 10,000/(1−0.22) = 12,820.51/yr
+    expect(res.rows[0].rothEnd).toBeCloseTo(10000, 2);
+    expect(res.rows[0].tradEnd).toBeCloseTo(12820.51, 2);
+    // At equal retirement rate = current rate, after-tax values tie exactly
+    expect(res.tradAfterTax).toBeCloseTo(res.rothEnd, 2);
+    expect(res.winner).toBe('tie');
+  });
+
+  it('favors Traditional when the retirement tax rate is lower and Roth when higher', () => {
+    const base = {
+      currentAge: 40,
+      retireAge: 50,
+      currentTradBalance: 0,
+      currentRothBalance: 0,
+      salary: 100000,
+      rothPct: 0.1,
+      curTaxRate: 0.22,
+      matchRate: 0,
+      matchCapPct: 0,
+      salaryGrowth: 0,
+      annualReturn: 0.07,
+    };
+    const lowRetireTax = calc401kRothVsTraditional({ ...base, retireTaxRate: 0.12 })!;
+    const highRetireTax = calc401kRothVsTraditional({ ...base, retireTaxRate: 0.32 })!;
+    expect(lowRetireTax.winner).toBe('Traditional 401(k)');
+    expect(highRetireTax.winner).toBe('Roth 401(k)');
+  });
+
+  it('adds the always-pre-tax employer match to both designs', () => {
+    const res = calc401kRothVsTraditional({
+      currentAge: 40,
+      retireAge: 41,
+      currentTradBalance: 0,
+      currentRothBalance: 0,
+      salary: 100000,
+      rothPct: 0.1,
+      curTaxRate: 0.22,
+      retireTaxRate: 0.22,
+      matchRate: 0.5,
+      matchCapPct: 0.06,
+      salaryGrowth: 0,
+      annualReturn: 0,
+    })!;
+    // Match = 6% cap × 10% deferral (capped) → 3% of salary = 3,000, pre-tax (Traditional side)
+    expect(res.rows[0].tradEnd).toBeCloseTo(12820.51 + 3000, 2);
+    expect(res.totalMatch).toBeCloseTo(3000, 2);
+  });
+
+  it('returns null for invalid inputs', () => {
+    expect(calcEmployerMatch({ currentAge: 65, retireAge: 65, salary: 50000, contribPct: 0.06, formula: { type: 'simple', rate: 0.5, capPct: 0.06 }, salaryGrowth: 0, annualReturn: 0 })).toBeNull();
+    expect(calc401kRothVsTraditional({ currentAge: 40, retireAge: 30, currentTradBalance: 0, currentRothBalance: 0, salary: 100000, rothPct: 0.1, curTaxRate: 0.22, retireTaxRate: 0.22, matchRate: 0, matchCapPct: 0, salaryGrowth: 0, annualReturn: 0 })).toBeNull();
+    expect(calc401kRothVsTraditional({ currentAge: 40, retireAge: 65, currentTradBalance: 0, currentRothBalance: 0, salary: 100000, rothPct: 0.1, curTaxRate: 1, retireTaxRate: 0.22, matchRate: 0, matchCapPct: 0, salaryGrowth: 0, annualReturn: 0 })).toBeNull();
   });
 });
 

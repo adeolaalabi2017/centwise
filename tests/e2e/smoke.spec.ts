@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CALCULATORS } from '../../src/calculators/registry';
 
-test('hub renders all 71 calculators and search filters results', async ({ page }) => {
+test('hub renders all 73 calculators and search filters results', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text());
@@ -9,7 +9,7 @@ test('hub renders all 71 calculators and search filters results', async ({ page 
   page.on('pageerror', (err) => errors.push(err.message));
 
   await page.goto('/');
-  await expect(page.locator('.calc-link')).toHaveCount(71);
+  await expect(page.locator('.calc-link')).toHaveCount(73);
 
   const search = page.locator('#hub-search');
   await search.fill('mortgage');

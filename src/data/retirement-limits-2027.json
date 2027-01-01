@@ -5,7 +5,9 @@
   "k401": {
     "electiveDeferral": 25500,
     "catchUp50Plus": 8500,
-    "superCatchUp60To63": 11750
+    "superCatchUp60To63": 11750,
+    "totalAnnualAdditions415c": 75000,
+    "compensationLimit401a17": 375000
   },
   "ira": {
     "contribution": 7500,

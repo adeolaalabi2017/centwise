@@ -1,6 +1,15 @@
 import rmdData from '../../data/rmd-uniform-table.json';
 import ssData from '../../data/ss-bendpoints-2027.json';
+import limits2027 from '../../data/retirement-limits-2027.json';
 import { pv } from './tvm';
+
+/** Combined elective deferral limit (base + applicable catch-up) for a given age, tax year 2027. */
+export function electiveDeferralLimit2027(age: number): number {
+  const base = limits2027.k401.electiveDeferral;
+  if (age >= 60 && age <= 63) return base + limits2027.k401.superCatchUp60To63;
+  if (age >= 50) return base + limits2027.k401.catchUp50Plus;
+  return base;
+}
 
 export interface Calc401kInput {
   currentAge: number;
@@ -69,7 +78,7 @@ export function calc401k(input: Calc401kInput): {
 
   for (let y = 1; y <= years; y++) {
     const age = currentAge + y;
-    const empLimit = age >= 60 && age <= 63 ? 35750 : age >= 50 ? 32500 : 24500;
+    const empLimit = electiveDeferralLimit2027(age);
     const rawEmp = curSalary * contributionPct;
     const employeeContrib = Math.min(rawEmp, empLimit);
     const matchablePct = Math.min(contributionPct, employerMatchCapPct);
@@ -202,4 +211,286 @@ export function comparePensionLumpSum(
   const diff = lumpSum - annuityPv;
   const winner = Math.abs(diff) < 1 ? 'tie' : diff > 0 ? 'lump-sum' : 'annuity';
   return { annuityPv, winner, difference: Math.abs(diff) };
+}
+
+export type MatchFormula =
+  | { type: 'simple'; rate: number; capPct: number } // rate% of your contributions, up to capPct% of salary
+  | { type: 'tiered'; tier1Rate: number; tier1CapPct: number; tier2Rate: number; tier2CapPct: number }
+  | { type: 'flat'; pct: number }; // non-elective: pct% of salary regardless of your contribution
+
+export interface MatchRow {
+  age: number;
+  year: number;
+  salary: number;
+  employeeDeferral: number;
+  employerMatch: number;
+  combined: number;
+  matchPctOfSalary: number;
+}
+
+export interface EmployerMatchResult {
+  annualMatch: number;
+  annualDeferral: number;
+  matchPctOfSalary: number;
+  combinedPct: number;
+  fullCapMatch: number;
+  leftOnTable: number;
+  totalMatch: number;
+  totalDeferral: number;
+  projectedMatchValue: number;
+  projectedTotalValue: number;
+  rows: MatchRow[];
+}
+
+function matchPctForFormula(formula: MatchFormula, contribPct: number): number {
+  switch (formula.type) {
+    case 'simple':
+      return Math.min(contribPct, formula.capPct) * formula.rate;
+    case 'tiered': {
+      const t1 = Math.min(contribPct, formula.tier1CapPct) * formula.tier1Rate;
+      const t2 = Math.min(Math.max(contribPct - formula.tier1CapPct, 0), formula.tier2CapPct) * formula.tier2Rate;
+      return t1 + t2;
+    }
+    case 'flat':
+      return formula.pct;
+  }
+}
+
+function matchCapPctForFormula(formula: MatchFormula): number | null {
+  switch (formula.type) {
+    case 'simple':
+      return formula.capPct;
+    case 'tiered':
+      return formula.tier1CapPct + formula.tier2CapPct;
+    case 'flat':
+      return null; // no deferral is required to earn a flat (non-elective) contribution
+  }
+}
+
+/**
+ * Employer 401(k) match per plan formula, projected to retirement with salary growth.
+ * Match dollars are computed on salary capped at the 2027 section 401(a)(17) limit and
+ * capped so combined annual additions stay within the 2027 section 415(c) limit.
+ * Employee deferrals are capped at the 2027 elective deferral limits (incl. catch-up by age).
+ */
+export function calcEmployerMatch(input: {
+  currentAge: number;
+  retireAge: number;
+  salary: number;
+  contribPct: number; // decimal, e.g. 0.06
+  formula: MatchFormula;
+  salaryGrowth: number; // decimal
+  annualReturn: number; // decimal
+}): EmployerMatchResult | null {
+  const { currentAge, retireAge, salary, contribPct, formula, salaryGrowth, annualReturn } = input;
+
+  if (
+    !Number.isFinite(currentAge) ||
+    !Number.isFinite(retireAge) ||
+    retireAge <= currentAge ||
+    salary <= 0 ||
+    contribPct < 0 ||
+    !Number.isFinite(salaryGrowth) ||
+    !Number.isFinite(annualReturn) ||
+    annualReturn < 0
+  ) {
+    return null;
+  }
+  if (formula.type === 'simple' && (formula.rate < 0 || formula.capPct < 0)) return null;
+  if (
+    formula.type === 'tiered' &&
+    (formula.tier1Rate < 0 || formula.tier1CapPct < 0 || formula.tier2Rate < 0 || formula.tier2CapPct < 0)
+  ) {
+    return null;
+  }
+  if (formula.type === 'flat' && formula.pct < 0) return null;
+
+  const years = Math.round(retireAge - currentAge);
+  const rows: MatchRow[] = [];
+  let curSalary = salary;
+  let balTotal = 0;
+  let balMatch = 0;
+  let totalMatch = 0;
+  let totalDeferral = 0;
+
+  const firstDeferral = Math.min(salary * contribPct, electiveDeferralLimit2027(currentAge + 1));
+  const firstMatchPct = matchPctForFormula(formula, contribPct);
+  const capPct = matchCapPctForFormula(formula);
+  const fullCapMatch =
+    capPct === null
+      ? null
+      : Math.min(salary, limits2027.k401.compensationLimit401a17) * matchPctForFormula(formula, capPct);
+
+  for (let y = 1; y <= years; y++) {
+    const age = currentAge + y;
+    const matchableSalary = Math.min(curSalary, limits2027.k401.compensationLimit401a17);
+    const employeeDeferral = Math.min(curSalary * contribPct, electiveDeferralLimit2027(age));
+    let employerMatch = matchableSalary * matchPctForFormula(formula, contribPct);
+    // Section 415(c): deferrals + employer contributions must stay within the annual additions limit
+    employerMatch = Math.max(0, Math.min(employerMatch, limits2027.k401.totalAnnualAdditions415c - employeeDeferral));
+    const combined = employeeDeferral + employerMatch;
+
+    const growthTotal = (balTotal + combined / 2) * annualReturn;
+    const growthMatch = (balMatch + employerMatch / 2) * annualReturn;
+    balTotal += combined + growthTotal;
+    balMatch += employerMatch + growthMatch;
+
+    totalMatch += employerMatch;
+    totalDeferral += employeeDeferral;
+
+    rows.push({
+      age,
+      year: y,
+      salary: curSalary,
+      employeeDeferral,
+      employerMatch,
+      combined,
+      matchPctOfSalary: curSalary > 0 ? employerMatch / curSalary : 0,
+    });
+
+    curSalary *= 1 + salaryGrowth;
+  }
+
+  return {
+    annualMatch: rows[0].employerMatch,
+    annualDeferral: firstDeferral,
+    matchPctOfSalary: rows[0].matchPctOfSalary,
+    combinedPct: rows[0].combined / rows[0].salary,
+    fullCapMatch: fullCapMatch === null ? rows[0].employerMatch : fullCapMatch,
+    leftOnTable: fullCapMatch === null ? 0 : Math.max(0, fullCapMatch - rows[0].employerMatch),
+    totalMatch,
+    totalDeferral,
+    projectedMatchValue: balMatch,
+    projectedTotalValue: balTotal,
+    rows,
+  };
+}
+
+export interface RothVsTradRow {
+  age: number;
+  year: number;
+  rothEnd: number;
+  tradEnd: number;
+  tradAfterTax: number;
+}
+
+export interface RothVsTradResult {
+  rothEnd: number;
+  tradEnd: number;
+  tradAfterTax: number;
+  winner: 'Roth 401(k)' | 'Traditional 401(k)' | 'tie';
+  difference: number;
+  totalRothContrib: number;
+  totalTradContrib: number;
+  totalMatch: number;
+  rows: RothVsTradRow[];
+}
+
+/**
+ * Compares contributing the same take-home pay: deferring P as Roth (after-tax) equals
+ * deferring P / (1 - current tax rate) as Traditional (pre-tax). Employer match is always
+ * pre-tax and applied identically to both. Uses 2027 elective deferral limits by age.
+ */
+export function calc401kRothVsTraditional(input: {
+  currentAge: number;
+  retireAge: number;
+  currentTradBalance: number;
+  currentRothBalance: number;
+  salary: number;
+  rothPct: number; // decimal share of salary designated as Roth deferral
+  curTaxRate: number; // decimal
+  retireTaxRate: number; // decimal
+  matchRate: number; // decimal, e.g. 0.5 for 50% match
+  matchCapPct: number; // decimal of salary
+  salaryGrowth: number; // decimal
+  annualReturn: number; // decimal
+}): RothVsTradResult | null {
+  const {
+    currentAge,
+    retireAge,
+    currentTradBalance,
+    currentRothBalance,
+    salary,
+    rothPct,
+    curTaxRate,
+    retireTaxRate,
+    matchRate,
+    matchCapPct,
+    salaryGrowth,
+    annualReturn,
+  } = input;
+
+  if (
+    !Number.isFinite(currentAge) ||
+    !Number.isFinite(retireAge) ||
+    retireAge <= currentAge ||
+    salary <= 0 ||
+    rothPct < 0 ||
+    currentTradBalance < 0 ||
+    currentRothBalance < 0 ||
+    curTaxRate < 0 ||
+    curTaxRate >= 1 ||
+    retireTaxRate < 0 ||
+    retireTaxRate >= 1 ||
+    matchRate < 0 ||
+    matchCapPct < 0 ||
+    !Number.isFinite(salaryGrowth) ||
+    !Number.isFinite(annualReturn)
+  ) {
+    return null;
+  }
+
+  const years = Math.round(retireAge - currentAge);
+  const rows: RothVsTradRow[] = [];
+  let curSalary = salary;
+  let rothBal = currentRothBalance;
+  let tradBal = currentTradBalance;
+  let totalRothContrib = 0;
+  let totalTradContrib = 0;
+  let totalMatch = 0;
+
+  for (let y = 1; y <= years; y++) {
+    const age = currentAge + y;
+    const limit = electiveDeferralLimit2027(age);
+    const matchableSalary = Math.min(curSalary, limits2027.k401.compensationLimit401a17);
+
+    // Equal take-home pay: a Roth deferral of P costs the same out-of-pocket as a
+    // pre-tax Traditional deferral of P / (1 - curTax).
+    const rothDeferral = Math.min(curSalary * rothPct, limit);
+    const tradDeferral = Math.min((curSalary * rothPct) / (1 - curTaxRate), limit);
+
+    // Employer match is always pre-tax and earned identically under both designs.
+    const matchablePct = Math.min(rothPct, matchCapPct);
+    const match = matchableSalary * matchablePct * matchRate;
+
+    const rothGrowth = (rothBal + rothDeferral / 2) * annualReturn;
+    const tradGrowth = (tradBal + (tradDeferral + match) / 2) * annualReturn;
+    rothBal += rothDeferral + rothGrowth;
+    tradBal += tradDeferral + match + tradGrowth;
+
+    totalRothContrib += rothDeferral;
+    totalTradContrib += tradDeferral;
+    totalMatch += match;
+
+    const tradAfterTax = tradBal * (1 - retireTaxRate);
+    rows.push({ age, year: y, rothEnd: rothBal, tradEnd: tradBal, tradAfterTax });
+    curSalary *= 1 + salaryGrowth;
+  }
+
+  const last = rows[rows.length - 1];
+  const diff = last.rothEnd - last.tradAfterTax;
+  const winner: RothVsTradResult['winner'] =
+    Math.abs(diff) < 1 ? 'tie' : diff > 0 ? 'Roth 401(k)' : 'Traditional 401(k)';
+
+  return {
+    rothEnd: last.rothEnd,
+    tradEnd: last.tradEnd,
+    tradAfterTax: last.tradAfterTax,
+    winner,
+    difference: Math.abs(diff),
+    totalRothContrib,
+    totalTradContrib,
+    totalMatch,
+    rows,
+  };
 }
