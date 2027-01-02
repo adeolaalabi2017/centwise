@@ -1,0 +1,94 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME, SITE_URL } from '../config/site';
+import { breadcrumbJsonLd } from '../lib/pseo';
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about' },
+]);
+---
+
+<Layout
+  title={`About ${SITE_NAME} | ${SITE_NAME}`}
+  description={`Who runs ${SITE_NAME}, what the site does, and how we keep ${SITE_URL} accurate: figures verified against IRS and SSA source documents before publishing.`}
+  jsonLd={[bcJsonLd]}
+>
+  <section class="hub-hero">
+    <h1>About {SITE_NAME}</h1>
+    <p class="lead" style="margin-bottom:0">
+      Last updated: January 2, 2027
+    </p>
+  </section>
+
+  <article class="prose-page">
+    <h2>Who runs {SITE_NAME}</h2>
+    <p>
+      {SITE_NAME} ({SITE_URL}) is an independent, owner-operated website offering free U.S.
+      personal finance calculators. It is not a bank, brokerage, or insurance company, and it does
+      not sell financial products. We have no financial stake in which numbers you run; the
+      calculators are free and the site accepts voluntary donations only.
+    </p>
+
+    <h2>What the site does</h2>
+    <p>
+      {SITE_NAME} provides 73 free calculators across mortgages and real estate, auto loans,
+      investing, retirement, tax and salary, and everyday money decisions, plus plain-English
+      learning resources (Learn lessons, guides, and a glossary). Every calculator runs entirely in
+      your browser: we never see, store, or transmit your inputs. Most calculators are also
+      embeddable on other websites as widgets.
+    </p>
+
+    <h2>How we keep the numbers accurate</h2>
+    <p>
+      Tax and retirement calculations are only as good as their underlying parameters, so every
+      official figure on the site is verified at the source document before it ships. Recent
+      examples of our sourcing pattern:
+    </p>
+    <ul>
+      <li>
+        Federal brackets, standard deductions, and estate exclusions: IRS revenue procedures and
+        notices read directly from <code>irs.gov</code> (e.g. Rev. Proc. 2026-35 for tax year 2027
+        brackets and exclusions).
+      </li>
+      <li>
+        401(k), IRA, and catch-up limits: the IRS cost-of-living notice for the year (e.g. Notice
+        2026-66 for 2027, which set the $25,500 elective deferral limit, the $8,500 and $11,750
+        catch-up amounts, the $75,000 Section 415(c) limit, and the $375,000 compensation cap).
+      </li>
+      <li>
+        Social Security parameters: SSA COLA fact sheets and Federal Register notices
+        (<code>ssa.gov</code>) for bend points, benefit rates, and the wage base.
+      </li>
+    </ul>
+    <p>
+      Each dataset on the site records its source and effective year. Where an authority has not
+      yet published a figure (for example, state tax tables for the next tax year), we say so
+      rather than estimate, and keep the most recent published values with the year clearly
+      labeled. Annual updates roll the data forward each January as new IRS and SSA notices land.
+    </p>
+
+    <h2>Our editorial stance</h2>
+    <ul>
+      <li>Every calculator shows the formula it uses in its "How it works" section.</li>
+      <li>We label assumptions (expected returns, inflation, tax rates) instead of hiding them, and defaults are conservative.</li>
+      <li>Guides cite the year of the data they reference; superseded year-specific guides stay online as prior-year references.</li>
+      <li>We do not sell data, require accounts, or gate any calculator.</li>
+    </ul>
+
+    <h2>What this site is not</h2>
+    <p>
+      {SITE_NAME} is an educational tool, not a financial adviser, tax preparer, or licensed
+      professional. Estimates are simplified models — your real tax return, loan quote, or plan
+      document wins every time. See the <a href="/disclaimer">Disclaimer</a> for details, and
+      consult a qualified professional for decisions that matter.
+    </p>
+
+    <h2>Contact and corrections</h2>
+    <p>
+      Found a wrong figure or a broken calculator? We fix reported issues first. Reach us through
+      the <a href="/contact-us">Contact page</a> — every correction gets a source-vs-source check
+      before the fix ships.
+    </p>
+  </article>
+</Layout>

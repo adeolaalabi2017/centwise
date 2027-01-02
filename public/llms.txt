@@ -1,0 +1,35 @@
+# Centwise
+> Free U.S. personal finance calculators that run entirely in the browser: mortgages, auto loans, investing, retirement, and tax year 2027 figures verified against IRS and SSA source documents. No accounts, no data collection, all inputs stay client-side.
+
+## Calculator Hubs
+- [All Calculators](https://centwise.cc/): Full index of 73 calculators with on-page search
+- [Mortgage & Real Estate](https://centwise.cc/category/mortgage-real-estate/): Monthly PITI, amortization, FHA/VA loans, refinance break-even, rent vs buy, rental analysis
+- [Auto](https://centwise.cc/category/auto/): Car payments with tax and fees, lease math with money factor, rebate vs low-APR offers
+- [Investment](https://centwise.cc/category/investment/): Compound growth, TVM solver, bond pricing and YTM, IRR, payback period, ROI
+- [Retirement](https://centwise.cc/category/retirement/): 401(k) with employer match, Roth vs Traditional 401(k), employer match formulas, IRA and Roth IRA, pensions, annuities, RMDs, Social Security
+- [Tax & Salary](https://centwise.cc/category/tax-salary/): 2027 federal income tax, take-home paycheck by state, salary conversions, marriage tax, estate tax
+- [Everyday Money](https://centwise.cc/category/other/): Loans, debt payoff plans, budgets, inflation (CPI-U), currency, sales tax, margins, depreciation
+
+## Popular Calculators
+- [Mortgage Calculator](https://centwise.cc/mortgage/): Monthly PITI with PMI drop-off and full amortization schedule
+- [Income Tax Calculator](https://centwise.cc/income-tax/): 2027 federal brackets, standard deductions, child tax credit, FICA
+- [401(k) Calculator](https://centwise.cc/401k/): Growth projection with employer match and 2027 IRS deferral limits
+- [Roth 401(k) vs Traditional Calculator](https://centwise.cc/401k-roth-vs-traditional/): Equal take-home-pay comparison of tax-free vs pre-tax deferrals
+- [401(k) Employer Match Calculator](https://centwise.cc/401k-employer-match/): Match by plan formula (simple, tiered, flat) with unclaimed-match analysis
+- [Take-Home Paycheck Calculator](https://centwise.cc/take-home-paycheck/): Net pay after federal tax, FICA, 401(k), HSA, and flat state rates
+- [Compound Interest Calculator](https://centwise.cc/compound-interest/): Compounding frequencies from annual to continuous
+
+## Learning Resources
+- [Learn](https://centwise.cc/learn/): Interactive lessons and a personal finance studio with XP and spaced-repetition flashcards
+- [Guides](https://centwise.cc/guides/): Plain-English guides, including the 2027 federal tax brackets and 2027 401(k)/IRA contribution limits
+- [Glossary](https://centwise.cc/glossary/): Financial terms with calculator links
+
+## Data & Accuracy
+- [About Centwise](https://centwise.cc/about/): Who runs the site and the sourcing pattern: every official figure verified at the IRS/SSA source document before publishing (e.g. IRS Notice 2026-66 for 2027 retirement limits, Rev. Proc. 2026-35 for 2027 brackets)
+- [Disclaimer](https://centwise.cc/disclaimer/): What the calculators model and what they are not
+- [Privacy Policy](https://centwise.cc/privacy/): Local-first by design; what is stored and what is not
+
+## Site Info
+- [Contact Us](https://centwise.cc/contact-us/): Corrections, calculator suggestions, and questions via contact@centwise.cc
+- [Embed Widgets](https://centwise.cc/embed/): All calculators as ad-free embeddable widgets with copy-paste snippets
+- [Sitemap](https://centwise.cc/sitemap-0.xml): Machine-readable index of all public pages

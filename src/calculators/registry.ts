@@ -27,6 +27,8 @@ export interface CalculatorMeta {
   description: string;
   keywords: string[];
   note: string;
+  /** Optional longer-form guidance paragraphs rendered under "Using this calculator". */
+  details?: string[];
 }
 
 export const CALCULATORS: CalculatorMeta[] = [
@@ -290,6 +292,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Discount a future sum or payment stream back to today.',
     keywords: ['pv', 'discounting', 'dcf', 'time value'],
     note: 'Calculates PV of a future lump sum (FV ÷ (1+r)^n) plus the present value of optional periodic payments, supporting ordinary annuity and annuity-due timing.',
+    details: [
+      'Present value is the discounting side of the time-value-of-money idea: a dollar arriving in the future is worth less than a dollar today, because today\'s dollar could be invested to grow in the meantime. The rate you enter is the opportunity cost — what your money could reasonably earn elsewhere — and the calculator converts every future cash flow, lump sums and payment streams alike, into the single lump that would be equivalent today.',
+      'The discount rate is the whole judgment in a PV problem, so choose it deliberately rather than by habit. Discounting a risky cash flow at a savings-account rate overstates its value; discounting a guaranteed payment at a stock-market rate understates it. When the answer to a decision ("take the $20,000 lump or $1,000 a year for five years?") flips between two reasonable rates, that tells you the decision is genuinely close and deserves more scrutiny.',
+      'Timing matters as much as the rate. Payments received at the end of each period (ordinary annuity) are worth less than the same payments at the start of each period (annuity due), because you lose a period of earnings on each one — the toggle captures that distinction. This is the same math courts use for structured settlements and that lottery winners face when choosing between a lump sum and an annuity stream.',
+    ],
   },
   {
     slug: 'future-value',
@@ -298,6 +305,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Project the future value of a starting balance and deposits.',
     keywords: ['fv', 'compounding', 'projection'],
     note: 'Applies standard TVM compounding to a starting principal and periodic payment stream at the specified rate and number of periods.',
+    details: [
+      'Future value answers the question "if I do nothing but leave this money alone — or keep adding to it — what will it be worth?" The math is compound growth: each period, the balance earns its share of the annual rate, and the next period earns on the new, larger balance. Over many periods that snowball effect dominates, which is why the length of time invested matters at least as much as the rate.',
+      'The two levers you control are the contribution amount and the horizon, and they are not equally powerful. Extending the horizon lets compounding work on compounding; increasing contributions adds principal that starts growing immediately. When you compare scenarios, change one input at a time and watch how much the ending value moves — that sensitivity tells you which lever matters for your goal.',
+      'Remember the rate you enter is a guess, not a promise. Real portfolios lurch year to year even when their long-run average is smooth, and inflation quietly reduces what the ending balance will buy. Pair this tool with the inflation calculator to translate a future figure into today\'s purchasing power before you treat it as a real target.',
+    ],
   },
   {
     slug: 'irr',
@@ -356,6 +368,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Project accumulation phase growth for a fixed annuity.',
     keywords: ['deferred annuity', 'accumulation', 'tax deferred'],
     note: 'Models lump-sum and periodic deposits compounding at the stated rate for a chosen term, showing ending balance, total contributions, and interest earned.',
+    details: [
+      'A fixed annuity has two lives. During the accumulation phase — what this calculator models — your deposits (a single lump sum, regular contributions, or both) grow at the contract rate without current taxation; the insurer defers taxes on the growth until you take it out. The payout phase, which our annuity payout calculator handles separately, converts the accumulated balance into income.',
+      'The number to scrutinize is the rate itself. Fixed annuities commonly credit a teaser rate for the first year and a lower renewal rate afterward, and multi-year guaranteed annuities lock a rate for the term. Enter the rate you will actually earn across the whole holding period, not the introductory one — a one-point difference in a 15-year projection changes the ending balance by thousands of dollars.',
+      'Also weigh the trade you are making: deferred growth in exchange for locked-up money. Withdrawing early typically triggers surrender charges for the first several years plus ordinary income tax and a 10% penalty on earnings before age 59½. The projection here is most useful as the accumulation half of that comparison — pair it with the pension calculator if you are weighing an annuity purchase against keeping funds liquid.',
+    ],
   },
   {
     slug: 'annuity-payout',
@@ -456,6 +473,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Solve for monthly payment or loan term on any fixed loan.',
     keywords: ['monthly payment', 'loan term', 'fixed payment'],
     note: 'Switch between solving for the monthly payment given a term in years, or solving for the payoff duration given a target monthly payment.',
+    details: [
+      'This calculator runs the loan equation in both directions. Give it an amount, rate, and term, and it produces the payment; give it an amount, rate, and payment you can afford, and it solves for how long payoff takes. The second mode is the useful sanity check: if the answer comes back "never", your payment does not even cover the monthly interest, which is exactly the situation to avoid.',
+      'Term and payment trade against each other in a way that is easy to underestimate. Stretching a loan from 3 years to 5 years can cut the payment noticeably while quietly increasing total interest by a large margin, because early payments are mostly interest. Before committing to a longer term for affordability, check the total-interest figure for both terms and ask whether the monthly relief is worth that lifetime cost.',
+      'The results assume a fixed rate and equal payments with no fees, prepayment, or rate changes — the standard amortizing loan. For comparing specific loan offers, run each offer separately and compare total paid, not just the payment; and if you plan to pay extra each month, the loan or repayment calculator will show how much term and interest that saves.',
+    ],
   },
   {
     slug: 'repayment',
@@ -472,6 +494,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Estimate unsecured personal loan payments and effective APR.',
     keywords: ['unsecured loan', 'origination fee', 'apr'],
     note: 'Models fixed-rate installment payments and calculates true APR when an origination fee (percent or dollar amount) is deducted from loan proceeds.',
+    details: [
+      'Personal loans are typically unsecured, fixed-rate installment loans of two to seven years, used for debt consolidation, large purchases, or emergencies. Because they are unsecured, rates lean heavily on your credit profile, and lenders commonly charge an origination fee — often 1–10% — that is deducted from the amount you receive. Borrowing $10,000 with a 5% fee deposits $9,500 in your account while you repay the full $10,000, which is why the true APR exceeds the headline rate.',
+      'This calculator models exactly that mechanic: it computes the payment on the full loan amount and then solves the APR implied by the net proceeds. When comparing offers, always compare the APR with the fee included, not the stated rate — a loan with a slightly higher rate and no fee frequently wins over a lower-rate loan with a heavy fee.',
+      'One common use deserves a caution: consolidating credit cards into a personal loan can lower the rate and fix the payoff date, but it only saves money if the freed-up card limits do not fill up again. If consolidation is the goal, run the numbers here and then use the debt payoff calculator to plan the repayment discipline that makes the consolidation worthwhile.',
+    ],
   },
   {
     slug: 'business-loan',
@@ -480,6 +507,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Calculate commercial loan payments, fees, and effective APR.',
     keywords: ['sba loan', 'commercial financing', 'small business'],
     note: 'Estimates monthly debt service, total interest, origination fee impact, and APR for fixed-rate term business loans.',
+    details: [
+      'Business loans usually arrive as fixed-rate term loans: you borrow a principal amount, agree to an annual rate and a term in months or years, and repay in equal installments that amortize the balance to zero. The payment formula is the same one lenders use, so the monthly payment you see here should match a lender\'s quote once fees are accounted for. Watch two numbers rather than one: the payment (what your cash flow must support) and the total interest (what the money actually costs over the full term).',
+      'Origination fees and points are common in commercial lending, often 1–3% of the loan amount, and they are usually deducted from the proceeds before disbursement. That means the APR you effectively pay is higher than the stated rate — this calculator reports that effective APR so you can compare offers that charge different combinations of rate and fees. A loan with a slightly higher rate and no fee can be cheaper than a lower-rate loan with a large fee, especially if you expect to repay early.',
+      'Lenders underwrite business loans mainly on cash flow: expect questions about revenue stability, existing debt service, and sometimes a personal guarantee or collateral. As a rough screen, many lenders want total debt payments to stay well below your operating cash flow. Use the payment result to test that constraint before you apply, and compare two or three term lengths — a longer term lowers the payment but raises lifetime interest, which matters if the loan funds something with a short useful life.',
+    ],
   },
   {
     slug: 'boat-loan',
@@ -496,6 +528,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Compare standard repayment against extra monthly payments.',
     keywords: ['education loan', 'college debt', 'extra payment'],
     note: 'Amortizes your student loan balance over the remaining term and highlights interest and months saved by adding extra monthly principal payments.',
+    details: [
+      'The standard student loan is a fixed-rate, fixed-payment amortizing loan — usually a 10-year term for federal loans — so the math here is the same as any installment loan: each payment covers that month\'s interest first, and whatever remains reduces principal. Early in the term, interest takes a large share of the payment; the schedule view shows exactly how that share falls over the years.',
+      'Extra principal payments are the lever worth testing. Because interest each month is charged on the remaining balance, every extra dollar of principal immediately reduces the base on which future interest accrues, and the effect compounds over the rest of the term. Enter a modest extra amount — even $50–100 — and compare the total-interest and months-saved figures against your current schedule.',
+      'Two things can change the picture outside this calculator\'s fixed-rate model. First, unpaid interest can capitalize (roll into the principal) after events like leaving school or a period of non-payment, which raises the effective balance; entering the post-capitalization balance keeps the projection honest. Second, federal plans such as income-driven repayment or forgiveness programs have their own rules that a fixed amortization does not capture — if you are on one of those plans, use the calculator to compare what standard repayment would look like, not to predict your actual servicer statements.',
+    ],
   },
   {
     slug: 'lease',
@@ -512,6 +549,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'See how long it takes to pay off a credit card balance.',
     keywords: ['minimum payment', 'apr', 'revolving credit'],
     note: 'Compares paying a fixed monthly amount against typical minimum payments (percentage of balance or dollar floor, whichever is greater).',
+    details: [
+      'Credit card interest is expensive because it compounds daily on most cards: the annual percentage rate is divided by 365 and charged on your balance every single day, including on interest from previous days. That is why a balance that feels static can grow for years if you only pay the minimum — minimum payments are typically set at around 1–3% of the balance or a small dollar floor, whichever is greater, and much of the early minimum goes to interest rather than principal.',
+      'This calculator\'s most useful output is the contrast between two habits: the payoff time and interest cost of your fixed payment versus the minimum-payment path. Raising your fixed payment even modestly usually cuts both dramatically, because every extra dollar goes entirely to principal once interest is covered. Try setting your payment to what the minimum starts at — minimums shrink as the balance falls, but a fixed payment keeps working at full strength.',
+      'If you carry balances on several cards, the order of repayment matters more than the total. The mathematically cheapest route attacks the highest APR first while paying minimums elsewhere; the payoff calculator models that avalanche strategy alongside the snowball (smallest balance first) so you can see the interest difference and pick the one you will actually stick with.',
+    ],
   },
   {
     slug: 'credit-card-payoff',
@@ -576,6 +618,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Calculate tax-inclusive or tax-exclusive prices in either direction.',
     keywords: ['tax rate', 'reverse tax', 'checkout total'],
     note: 'Forward mode adds price × rate. Reverse mode divides the tax-inclusive total by (1 + rate) to recover the pre-tax price and tax portion.',
+    details: [
+      'Sales tax is charged on top of a pre-tax price, but receipts and quotes often show only the total. That ambiguity is why this calculator runs in both directions: forward mode tells you the tax to add (useful for budgeting a purchase or invoicing "plus tax"), and reverse mode extracts the pre-tax price and the tax portion from a total (useful for expense reports, margins, and filing).',
+      'Rates in the United States are set state by state, and often county and city on top of that, so the same product can carry noticeably different totals across a metro area. If you are comparing prices across locations, enter each location\'s combined rate — the difference in total cost between neighboring tax jurisdictions can exceed the difference between the retailers themselves.',
+      'One nuance for sellers: whether the quoted price is "tax included" or "tax added" changes who absorbs the tax. Advertising a tax-inclusive price means the sales tax comes out of your revenue; quoting "plus tax" passes it to the customer. The reverse mode is the safe check in either case — it guarantees the pre-tax and tax components of any total add back up exactly.',
+    ],
   },
   {
     slug: 'vat',
@@ -584,6 +631,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Add or remove Value Added Tax (VAT) from any price.',
     keywords: ['value added tax', 'net price', 'gross price'],
     note: 'Add VAT computes Gross = Net × (1 + rate). Remove VAT computes Net = Gross ÷ (1 + rate) and reports the VAT amount separately.',
+    details: [
+      'Value Added Tax is charged at each stage of production and distribution: a producer, wholesaler, and retailer each charge VAT on their sales and reclaim the VAT they paid on their own purchases, so in the end the tax is borne by the final consumer. For pricing decisions, the two directions on this calculator cover the common cases: adding VAT to a net (pre-tax) price, and backing VAT out of a gross (tax-inclusive) price that already contains it.',
+      'The direction matters more than people expect. If a supplier quotes 120 including 20% VAT, the net price is 100 — but the reverse calculation divides by 1.20, it does not subtract 20% of 120 (which would give 96 and overstate the VAT). Getting this backwards is one of the most common invoicing mistakes, especially when quoting a price "plus tax" versus "tax included".',
+      'VAT rates vary widely by country and sometimes by category of goods within a country (reduced rates for food, books, or medicine, higher rates for luxuries), so enter the rate that applies to your specific transaction. The calculator uses whatever rate you give it and is not tied to any single jurisdiction, which also makes it handy for sales tax-style computations outside VAT countries.',
+    ],
   },
   {
     slug: 'commission',
@@ -600,6 +652,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Calculate sale price, dollars saved, or percent off.',
     keywords: ['sale price', 'percent off', 'markdown', 'savings'],
     note: 'Computes discount savings and final price from an original price and percentage (or fixed dollar) discount, including optional second stacked discount.',
+    details: [
+      'A percentage discount is straightforward on its own — final price equals the original times (1 − discount) — but shopping rarely presents it that cleanly. Stores stack offers ("20% off, then an extra 15% at checkout"), and the order matters: stacking a second 15% multiplies the already-reduced price, so 20% then 15% is not 35% off but about 32% off. The second-discount field here applies that sequential math so you can see the true combined rate.',
+      'When comparing offers across stores or sizes, the absolute dollar saved can mislead. A 30% discount on a $200 item saves $60; a 15% discount on a $500 item saves $75. If both products serve the same need, the larger absolute saving can beat the larger percentage — the calculator shows both numbers precisely so you can decide which comparison matters for your purchase.',
+      'Two habits make discounts work for you rather than against you: anchor on the final price you would actually pay (not the size of the percentage), and treat the original price with some skepticism — some retailers set reference prices generously, so the "50% off" framing is marketing rather than arithmetic. The numbers here are exact for whatever original price you enter; the judgment about that baseline is yours.',
+    ],
   },
   {
     slug: 'margin',
@@ -608,6 +665,11 @@ export const CALCULATORS: CalculatorMeta[] = [
     description: 'Calculate gross profit, profit margin, and markup percentage.',
     keywords: ['gross margin', 'markup', 'cost', 'revenue'],
     note: 'Margin equals Profit ÷ Revenue. Markup equals Profit ÷ Cost. Provide cost and revenue to compute profit, margin, and markup instantly.',
+    details: [
+      'Margin and markup describe the same profit from two different bases, and mixing them up is a classic pricing mistake. Margin is profit divided by the selling price — the accountant\'s and income-statement view. Markup is profit divided by the cost — the buyer\'s and spreadsheet\'s view. A 50% markup on a $100 cost means selling at $150, which is a 33.3% margin, not 50%.',
+      'The gap grows with the markup: a 100% markup is a 50% margin, and a 200% markup is a 66.7% margin. The trap this creates in practice is quoting prices by "markup" to match a target "margin" — a store aiming for a 40% margin needs about a 66.7% markup, not 40%. Compute one from the other before you set prices, which is exactly what this calculator does given any two of cost, revenue, and profit.',
+      'Margin is also the denominator-sensitive number to watch as prices move. Discounting shrinks margin proportionally faster than it shrinks profit dollars, because revenue is the denominator: a 20% discount on a thin-margin product can erase most of the profit on that sale. When you model a promotion, run the discounted price through here to see the margin you would actually earn.',
+    ],
   },
   {
     slug: 'depreciation',

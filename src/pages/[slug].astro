@@ -70,6 +70,13 @@ const CUSTOM_OG: Record<string, string> = {
     <p>{calc.note}</p>
   </section>
 
+  {calc.details && (
+    <section class="formula-note">
+      <h2>Using this calculator</h2>
+      {calc.details.map((p) => <p>{p}</p>)}
+    </section>
+  )}
+
   <details class="embed-details">
     <summary>Embed this calculator on your website (free)</summary>
     <p class="field-help" style="margin-top:8px">

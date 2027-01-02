@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME } from '../config/site';
+import { breadcrumbJsonLd } from '../lib/pseo';
+
+const bcJsonLd = breadcrumbJsonLd(Astro.site, [
+  { name: 'Home', path: '/' },
+  { name: 'Contact Us', path: '/contact-us' },
+]);
+---
+
+<Layout
+  title={`Contact Us | ${SITE_NAME}`}
+  description={`Get in touch with ${SITE_NAME}: report a wrong figure, suggest a calculator, or ask about the site. Email contact@centwise.cc.`}
+  jsonLd={[bcJsonLd]}
+>
+  <section class="hub-hero">
+    <h1>Contact Us</h1>
+    <p class="lead" style="margin-bottom:0">
+      Questions, corrections, and suggestions are welcome.
+    </p>
+  </section>
+
+  <article class="prose-page">
+    <h2>Email</h2>
+    <p>
+      The fastest way to reach us is email at
+      <a href="mailto:contact@centwise.cc">contact@centwise.cc</a>. We read every message and
+      typically reply within 2–3 business days.
+    </p>
+
+    <h2>What to include</h2>
+    <ul>
+      <li><strong>Corrections:</strong> the page URL, the figure you believe is wrong, and the source you are comparing it against (IRS notice, plan document, lender quote). We re-verify against the source document before shipping any fix.</li>
+      <li><strong>Calculator suggestions:</strong> what you wanted to compute and roughly how; requests with clear demand get prioritized.</li>
+      <li><strong>Embed issues:</strong> the page where the widget appears and what you see, so we can reproduce it.</li>
+      <li><strong>General questions:</strong> note that we cannot give personal financial, tax, or investment advice — for anything personal, please consult a qualified professional.</li>
+    </ul>
+
+    <h2>Before you write</h2>
+    <p>
+      Many questions are already answered on the site: the
+      <a href="/disclaimer">Disclaimer</a> explains how the estimates are modeled, each calculator
+      documents its formula under "How it works", and the <a href="/about">About page</a> covers
+      where our data comes from and how it is updated.
+    </p>
+  </article>
+</Layout>
